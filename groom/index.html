@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check-list groom</title>
+<meta name="theme-color" content="#0b5a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HB groom">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-groom-180.png">
+<link rel="icon" href="../icons/icon-groom-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<script>window.MODE="groom"</script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="hd"><h1>Check-list groom</h1><img class="logo" id="logo" alt="" hidden></div>
+<p class="sub">Coche ce qui est dans le camion. Valide ici les ajouts et les suppressions.</p>
+<nav id="tabs" role="tablist"></nav>
+</div></header>
+<main class="wrap">
+<div class="big"><div class="num" id="num">–</div><div style="flex:1"><p id="lbl">à emmener</p><div class="bar"><i id="bar" style="width:0"></i></div></div></div>
+<div class="tools">
+<button id="send" class="snd">Envoyer à la cavalière</button>
+<button id="get">Recevoir de la cavalière</button>
+<button id="saveList" class="pri">Valider la liste</button>
+<button id="triBtn" aria-pressed="true">Garder / supprimer</button>
+<button id="reset">Tout décocher</button>
+</div>
+<p id="reqs"></p>
+<div id="list"></div>
+</main>
+<div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="row"><button id="no">Annuler</button><button class="go" id="yes">OK</button></div></div></div>
+<div class="dlg" id="recv"><div><p>Colle ici le lien reçu par message :</p><textarea id="code" aria-label="Lien reçu"></textarea><div class="row"><button id="rPaste">Coller</button><button id="rClose">Annuler</button><button class="go" id="rGo">Mettre à jour</button></div></div></div>
+<div id="toast" role="status"></div>
+<script src="../data.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
