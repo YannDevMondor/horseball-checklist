@@ -12,6 +12,7 @@ const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{p
 let state={},cur=TABS[0][0];
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};for(const [t] of TABS)state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const [t] of TABS)state[t]=fresh(t)}
 if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];
+if(!CAV)for(const [t] of TABS){const st=state[t];st.extra.forEach(x=>x.ok=true);for(const id in st.tri)if(st.tri[id]==="s"&&!st.removed.includes(id)){st.removed.push(id);delete st.pris[id];delete st.req[id]}st.tri={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
 /* ---------- Listes ---------- */
@@ -37,10 +38,10 @@ const L=lay(cur),blk=!!LAYOUT[cur];$("list").classList.toggle("blocks",blk);
 $("list").innerHTML=L.map(([k,name,col])=>{const items=sec(cur,k);if(!items.length&&!blk)return "";const c=counts(cur,items);
 return (blk?`<section class="blk" style="--c:${col}">`:"")+`<h2 data-k="${k}">${esc(name)}<small>${c.left} / ${c.total} restant${c.left>1?"s":""}</small></h2><ul>`+items.map(i=>{const tr=s.tri[i.id]||"",rq=!!s.req[i.id];
 return `<li class="${s.pris[i.id]?"on":""} ${tr==="s"?"del":""}" data-i="${esc(i.id)}"><label><input type="checkbox" ${s.pris[i.id]?"checked":""}><span class="t">${esc(i.t)}${i.reco?"<sup>*</sup>":""}${i.note?`<small>${esc(i.note)}</small>`:""}${rq&&!CAV?`<small class="rqn">Suppression demandée par la cavalière</small>`:""}</span></label>`+
-(CAV?`<button class="rq" aria-pressed="${rq}">${rq?"Demandé":"Retirer ?"}</button>`:`<span class="tri" role="group" aria-label="Tri"><button class="k" aria-pressed="${tr==="k"}">Garder</button><button class="s" aria-pressed="${tr==="s"}">Suppr.</button><button class="ed" aria-label="Modifier le libellé"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></span>`)+`</li>`}).join("")+
+(CAV?`<button class="rq" aria-pressed="${rq}">${rq?"Demandé":"Retirer ?"}</button>`:`<span class="tri" role="group" aria-label="Tri">${rq?`<button class="k">Garder</button>`:""}<button class="s">Suppr.</button><button class="ed" aria-label="Modifier le libellé"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></span>`)+`</li>`}).join("")+
 `</ul><form class="add" data-k="${k}"><input type="text" maxlength="120" placeholder="Ajouter un article…" aria-label="Ajouter un article dans ${esc(name)}"><span class="ab"><button type="submit">Ajouter ici</button><button type="button" class="all">Ajouter dans toutes les listes</button></span></form>`+(blk?"</section>":"")}).join("")+(L.some(x=>x[3].some(i=>i[2]))?`<p class="foot">* Pas obligatoire, mais fortement recommandé.</p>`:"")}
 function renderTop(){const c=counts(cur);$("num").textContent=c.left;$("num").classList.toggle("z",!c.left);$("lbl").textContent=c.left?`${c.left>1?"articles":"article"} encore à emmener sur ${c.total}`:"Tout est pris, bonne route !";$("bar").style.width=(c.total?(c.total-c.left)/c.total*100:0)+"%";
-if(!CAV){const n=all(cur).filter(i=>state[cur].req[i.id]).length;$("reqs").classList.toggle("on",n>0);$("reqs").textContent=n?`${pl(n,"demande")} de suppression de la cavalière : touche « Suppr. » puis « Valider la liste », ou « Garder » pour refuser.`:""}}
+if(!CAV){const n=all(cur).filter(i=>state[cur].req[i.id]).length;$("reqs").classList.toggle("on",n>0);$("reqs").textContent=n?`${pl(n,"demande")} de suppression de la cavalière : touche « Suppr. » pour accepter ou « Garder » pour refuser.`:""}}
 function render(){theme();renderTabs();renderList();renderTop()}
 function soft(){renderTabs();renderTop();document.querySelectorAll("#list h2").forEach(h=>{const c=counts(cur,sec(cur,Number(h.dataset.k)));h.querySelector("small").textContent=`${c.left} / ${c.total} restant${c.left>1?"s":""}`})}
 
@@ -48,12 +49,13 @@ function soft(){renderTabs();renderTop();document.querySelectorAll("#list h2").f
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;try{localStorage.setItem(KEY+"-tab",cur)}catch(x){}render();scrollTo(0,0)});
 $("list").addEventListener("change",e=>{const li=e.target.closest("li");if(!li)return;const s=state[cur],id=li.dataset.i;if(e.target.checked)s.pris[id]=true;else delete s.pris[id];s.pt=now();li.classList.toggle("on",e.target.checked);save();soft()});
 $("list").addEventListener("click",e=>{const li=e.target.closest("li"),s=state[cur];
-const t=e.target.closest(".tri button:not(.ed)");if(t&&li){const id=li.dataset.i,v=t.classList.contains("k")?"k":"s";if(s.tri[id]===v)delete s.tri[id];else s.tri[id]=v;if(v==="k"){s.kept[id]=now();delete s.req[id]}save();render();return}
+const t=e.target.closest(".tri button:not(.ed)");if(t&&li&&!CAV){const id=li.dataset.i;if(t.classList.contains("k")){s.kept[id]=now();delete s.req[id];save();render();toast("Demande refusée, article gardé");return}
+const snap=JSON.stringify(s),nm=li.querySelector(".t").firstChild.textContent,tb=cur;if(!s.removed.includes(id))s.removed.push(id);delete s.pris[id];delete s.req[id];delete s.tri[id];save();render();toast(`« ${nm} » supprimé`,()=>{state[tb]=norm(JSON.parse(snap),tb);save();render()});return}
 const ed=e.target.closest(".ed");if(ed&&li&&!CAV){editId=li.dataset.i;$("edTxt").value=li.querySelector(".t").firstChild.textContent;$("edit").classList.add("open");$("edTxt").focus();return}
 const r=e.target.closest(".rq");if(r&&li){const id=li.dataset.i;if(s.req[id])delete s.req[id];else s.req[id]=now();save();render();return}
 const a=e.target.closest(".add .all");if(a)addItem(a.closest("form"),true)});
 $("list").addEventListener("submit",e=>{e.preventDefault();addItem(e.target,false)});
-function addItem(f,every){const inp=f.querySelector("input"),t=inp.value.trim().slice(0,120);if(!t)return;const id="x"+now().toString(36)+Math.random().toString(36).slice(2,6),k=Number(f.dataset.k);for(const [tb] of (every?TABS:[[cur]]))state[tb].extra.push({id,s:k,t,ok:false});save();render();toast(every?"Ajouté dans toutes les listes":"Ajouté");const n=document.querySelector(`#list form[data-k="${k}"] input`);if(n)n.focus()}
+function addItem(f,every){const inp=f.querySelector("input"),t=inp.value.trim().slice(0,120);if(!t)return;const id="x"+now().toString(36)+Math.random().toString(36).slice(2,6),k=Number(f.dataset.k);for(const [tb] of (every?TABS:[[cur]]))state[tb].extra.push({id,s:k,t,ok:!CAV});save();render();toast(every?"Ajouté dans toutes les listes":"Ajouté");const n=document.querySelector(`#list form[data-k="${k}"] input`);if(n)n.focus()}
 
 /* Renommer (groom) */
 let editId=null;
@@ -67,9 +69,6 @@ $("yes").addEventListener("click",()=>{$("dlg").classList.remove("open");if(act)
 const tabName=()=>TABS.find(t=>t[0]===cur)[1];
 $("reset").addEventListener("click",()=>ask(`Décocher tous les articles de l'onglet « ${tabName()} » ?`,"Tout décocher",()=>{state[cur].pris={};state[cur].pt=now();save();render()}));
 if(!CAV){
-$("saveList").addEventListener("click",()=>{const s=state[cur],del=Object.keys(s.tri).filter(id=>s.tri[id]==="s"),nw=s.extra.filter(x=>!x.ok&&s.tri[x.id]!=="s"&&!s.removed.includes(x.id)).length;
-if(!del.length&&!nw){ask("Rien à valider : aucun article marqué « Suppr. » ni ajouté.","",null);return}
-ask(`Onglet « ${tabName()} » : ${pl(del.length,"article")} supprimé${del.length>1?"s":""} définitivement, ${pl(nw,"ajout")} validé${nw>1?"s":""}.`,"Valider",()=>{for(const id of del){if(!s.removed.includes(id))s.removed.push(id);delete s.tri[id];delete s.pris[id];delete s.req[id]}s.extra.forEach(x=>x.ok=true);save();render();toast("Liste validée. Pense à l'envoyer à la cavalière.")})});
 $("triBtn").addEventListener("click",()=>{const off=document.body.classList.toggle("notri");$("triBtn").setAttribute("aria-pressed",String(!off))});
 }
 
@@ -82,7 +81,7 @@ function payload(){const tabs={};for(const [t] of TABS){const s=state[t];tabs[t]
 function merge(d){if(!d||d.v!==1||!d.tabs)throw 0;let np=0,nx=0,nq=0;
 for(const [t] of TABS){const i=d.tabs[t];if(!i)continue;const s=state[t];
  for(const id of (i.r||[]))if(!s.removed.includes(String(id)))s.removed.push(String(id));
- for(const [id,k,txt,ok] of (i.x||[])){if(!id||!txt)continue;const e=s.extra.find(x=>x.id===id);if(e){if(ok&&!e.ok)e.ok=true}else{s.extra.push({id:String(id),s:Number(k)||0,t:String(txt).slice(0,120),ok:!!ok});nx++}}
+ for(const [id,k,txt,ok] of (i.x||[])){if(!id||!txt)continue;const e=s.extra.find(x=>x.id===id);if(e){if(ok&&!e.ok)e.ok=true}else{s.extra.push({id:String(id),s:Number(k)||0,t:String(txt).slice(0,120),ok:!CAV||!!ok});nx++}}
  if((Number(i.pt)||0)>s.pt){const before=Object.keys(s.pris).length;s.pris={};for(const id of (i.p||[]))s.pris[String(id)]=true;s.pt=Number(i.pt);np+=Math.max(0,Object.keys(s.pris).length-before)}
  for(const [id,l] of Object.entries(i.l||{}))if(l&&l.t&&(Number(l.ts)||0)>((s.lbl[id]||{}).ts||0))s.lbl[id]={t:String(l.t).slice(0,120),ts:Number(l.ts)};
  for(const [id,ts] of Object.entries(i.k||{}))if((Number(ts)||0)>(s.kept[id]||0))s.kept[id]=Number(ts);
@@ -101,7 +100,7 @@ $("rPaste").addEventListener("click",async()=>{try{$("code").value=await navigat
 $("rGo").addEventListener("click",()=>doImport($("code").value));
 async function doImport(txt){const m=String(txt).match(/#d=([A-Za-z0-9_-]+)/)||String(txt).trim().match(/^([zj][A-Za-z0-9_-]+)$/);if(!m){ask("Je ne reconnais pas ce lien. Copie bien le lien entier reçu par message.","",null);return}
  try{const r=merge(await unpack(m[1]));$("recv").classList.remove("open");ask(`Mise à jour reçue : ${pl(r.nx,"nouvel article")}${CAV?"":`, ${pl(r.nq,"demande")} de suppression`}. Les coches les plus récentes ont été reprises.`,"",null)}catch(e){ask("Ce lien est abîmé ou incomplet. Demande un nouvel envoi.","",null)}}
-let tt;function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+let tt;function toast(s,undo){const t=$("toast");t.textContent=s;if(undo){const b=document.createElement("button");b.textContent="Annuler";b.onclick=()=>{undo();t.classList.remove("on")};t.append(" ",b)}t.classList.toggle("act",!!undo);t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),undo?6000:2600)}
 
 render();
 if(location.hash.startsWith("#d=")){const h=location.hash;try{history.replaceState(null,"",location.pathname)}catch(e){}doImport(h)}
