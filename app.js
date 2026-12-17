@@ -15,8 +15,16 @@ if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
 /* ---------- Listes ---------- */
-const sec=(t,k)=>{const s=state[t],rm=new Set(s.removed);return SECTIONS.find(x=>x[0]===k)[2].filter(i=>!rm.has(i[0])).map(i=>({id:i[0],t:i[1],note:i[2]||""})).concat(s.extra.filter(x=>x.s===k&&!rm.has(x.id)).map(x=>({id:x.id,t:x.t,note:x.ok?"":(CAV?"Ajouté":"Ajouté par la cavalière ou ici, pas encore validé"),add:!x.ok})))};
-const all=t=>SECTIONS.flatMap(x=>sec(t,x[0]));
+const DEF=SECTIONS.map(([k,n,it])=>[k,n,"",it.map(i=>[i[0],i[1],0,i[2]||""])]);
+const lay=t=>LAYOUT[t]||DEF;
+const BASE={};for(const [k,,it] of SECTIONS)for(const i of it)BASE[i[0]]=k;
+function where(t,id,s0){const L=lay(t);if(L.some(x=>x[3].some(i=>i[0]===id)))return -1;if(L.some(x=>x[0]===s0))return s0;const f=(FALLBACK[t]||FALLBACK._)[s0];return f!==undefined&&L.some(x=>x[0]===f)?f:L[0][0]}
+const sec=(t,k)=>{const s=state[t],rm=new Set(s.removed),L=lay(t),S=L.find(x=>x[0]===k);if(!S)return[];const ex=new Map(s.extra.map(x=>[x.id,x]));
+const out=S[3].filter(i=>!rm.has(i[0])&&(BASE[i[0]]!==undefined||ex.has(i[0])||!i[0].startsWith("xmx"))).map(i=>{const e=ex.get(i[0]);return{id:i[0],t:i[1],reco:!!i[2],note:i[3]||(e&&!e.ok?(CAV?"Ajouté":"Ajouté, pas encore validé"):""),add:!!(e&&!e.ok)}});
+for(const id in BASE)if(!rm.has(id)&&where(t,id,BASE[id])===k){const b=SECTIONS.find(x=>x[0]===BASE[id])[2].find(i=>i[0]===id);out.push({id,t:b[1],note:b[2]||""})}
+for(const x of s.extra)if(!rm.has(x.id)&&where(t,x.id,x.s)===k)out.push({id:x.id,t:x.t,note:x.ok?"":(CAV?"Ajouté":"Ajouté, pas encore validé"),add:!x.ok});
+return out};
+const all=t=>lay(t).flatMap(x=>sec(t,x[0]));
 const active=(t,items)=>items.filter(i=>state[t].tri[i.id]!=="s");
 function counts(t,items=all(t)){const a=active(t,items),left=a.filter(i=>!state[t].pris[i.id]).length;return{left,total:a.length}}
 
@@ -25,11 +33,12 @@ document.body.classList.toggle("cav",CAV);
 function theme(){const th=THEME[cur],b=document.body;b.style.setProperty("--blue",th[0]);b.style.setProperty("--org",th[4]);b.classList.toggle("tric",th[3]==="tri");const l=$("logo");l.hidden=!th[1];if(th[1]&&l.getAttribute("src")!=="../"+th[1])l.src="../"+th[1];l.alt="Logo "+th[2];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=th[0]}
 function renderTabs(){$("tabs").innerHTML=TABS.map(([id,n])=>{const c=counts(id);return `<button role="tab" data-t="${id}" aria-selected="${id===cur}">${esc(n)}<b class="${c.left?"":"z"}">${c.left}</b></button>`}).join("");const nv=$("tabs"),sb=nv.querySelector("[aria-selected=true]");if(sb&&(sb.offsetLeft<nv.scrollLeft||sb.offsetLeft+sb.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=sb.offsetLeft-16}
 function renderList(){const s=state[cur];
-$("list").innerHTML=SECTIONS.map(([k,name])=>{const items=sec(cur,k);if(!items.length)return "";const c=counts(cur,items);
-return `<h2 data-k="${k}">${esc(name)}<small>${c.left} / ${c.total} restant${c.left>1?"s":""}</small></h2><ul>`+items.map(i=>{const tr=s.tri[i.id]||"",rq=!!s.req[i.id];
-return `<li class="${s.pris[i.id]?"on":""} ${tr==="s"?"del":""}" data-i="${esc(i.id)}"><label><input type="checkbox" ${s.pris[i.id]?"checked":""}><span class="t">${esc(i.t)}${i.note?`<small>${esc(i.note)}</small>`:""}${rq&&!CAV?`<small class="rqn">Suppression demandée par la cavalière</small>`:""}</span></label>`+
+const L=lay(cur),blk=!!LAYOUT[cur];$("list").classList.toggle("blocks",blk);
+$("list").innerHTML=L.map(([k,name,col])=>{const items=sec(cur,k);if(!items.length&&!blk)return "";const c=counts(cur,items);
+return (blk?`<section class="blk" style="--c:${col}">`:"")+`<h2 data-k="${k}">${esc(name)}<small>${c.left} / ${c.total} restant${c.left>1?"s":""}</small></h2><ul>`+items.map(i=>{const tr=s.tri[i.id]||"",rq=!!s.req[i.id];
+return `<li class="${s.pris[i.id]?"on":""} ${tr==="s"?"del":""}" data-i="${esc(i.id)}"><label><input type="checkbox" ${s.pris[i.id]?"checked":""}><span class="t">${esc(i.t)}${i.reco?"<sup>*</sup>":""}${i.note?`<small>${esc(i.note)}</small>`:""}${rq&&!CAV?`<small class="rqn">Suppression demandée par la cavalière</small>`:""}</span></label>`+
 (CAV?`<button class="rq" aria-pressed="${rq}">${rq?"Demandé":"Retirer ?"}</button>`:`<span class="tri" role="group" aria-label="Tri"><button class="k" aria-pressed="${tr==="k"}">Garder</button><button class="s" aria-pressed="${tr==="s"}">Suppr.</button></span>`)+`</li>`}).join("")+
-`</ul><form class="add" data-k="${k}"><input type="text" maxlength="120" placeholder="Ajouter un article…" aria-label="Ajouter un article dans ${esc(name)}"><span class="ab"><button type="submit">Ajouter ici</button><button type="button" class="all">Ajouter dans toutes les listes</button></span></form>`}).join("")}
+`</ul><form class="add" data-k="${k}"><input type="text" maxlength="120" placeholder="Ajouter un article…" aria-label="Ajouter un article dans ${esc(name)}"><span class="ab"><button type="submit">Ajouter ici</button><button type="button" class="all">Ajouter dans toutes les listes</button></span></form>`+(blk?"</section>":"")}).join("")+(L.some(x=>x[3].some(i=>i[2]))?`<p class="foot">* Pas obligatoire, mais fortement recommandé.</p>`:"")}
 function renderTop(){const c=counts(cur);$("num").textContent=c.left;$("num").classList.toggle("z",!c.left);$("lbl").textContent=c.left?`${c.left>1?"articles":"article"} encore à emmener sur ${c.total}`:"Tout est pris, bonne route !";$("bar").style.width=(c.total?(c.total-c.left)/c.total*100:0)+"%";
 if(!CAV){const n=all(cur).filter(i=>state[cur].req[i.id]).length;$("reqs").classList.toggle("on",n>0);$("reqs").textContent=n?`${pl(n,"demande")} de suppression de la cavalière : touche « Suppr. » puis « Valider la liste », ou « Garder » pour refuser.`:""}}
 function render(){theme();renderTabs();renderList();renderTop()}
