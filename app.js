@@ -104,5 +104,5 @@ let tt;function toast(s,undo){const t=$("toast");t.textContent=s;if(undo){const 
 
 render();
 if(location.hash.startsWith("#d=")){const h=location.hash;try{history.replaceState(null,"",location.pathname)}catch(e){}doImport(h)}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 }
