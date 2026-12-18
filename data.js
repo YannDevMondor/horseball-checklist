@@ -22,7 +22,7 @@ const LAMOTTE=[
  [13,"Au repos","#3d7a3a",[["licol","Licol + longe"],["protTransport","Protections transport"],["protegeQueue","Protège-queue"],["masqueMouches","Masque anti-mouches",1],["couvSechante","Couverture séchante",1]]],
  [14,"Écurie","#c0306e",[["porteBox","Porte de box, porte selle, accroches métal"],["tenture","Tenture",1],["seau","Seau"],["sacFoin","Sac à foin"],["grain","Grain + dosette 2 L"],["pierreSel","Pierre à sel / Likit",1],["jouetBox","Jouet de box",1],["ficelle","Ficelle"],["sacRangement","Sac de rangement",1],["xmxqi6uwouf6","Malle de concours"],["xmxqi70wd6u3","Cadenas et chaîne"]]],
  [15,"Papiers et affaires perso","#40566e",[["xmxqi8y48r4z","Carte ID"],["xmxqi95gtafn","Licence FFE"],["xmxqi8qfhrkd","Papiers de l'équidé"],["cb","Carte bleue, argent liquide"],["draps","Draps, serviette de toilette"],["maillotbain","Maillot de bain, serviette de plage"],["frontales","Lampes frontales"],["xmxqjiym6r2r","Gourde"],["xmxqhtqiptfp","Batterie externe"],["xmxqjod2jqe9","Chargeur de téléphone, câble"]]],
- [16,"Campement","#a27a00",[["boissons","Boissons, pompotes"],["rallonges","Rallonges électriques"]]]
+ [16,"Campement","#a27a00",[["boissons","Boissons, pompotes"],["rallonges","Rallonges électriques"],["xmxqjsjf13h4","Tablier"],["xmxqjsq1b1ci","Rallonge électrique"],["xmxqjswj5glz","Batterie externe vanlife"],["xmxqjt4k9da2","Vélos"],["xmxqjtbw2zpu","Maillots de bain"],["xmxqjthny58g","Serviettes de bain"],["xmxqi691zwp1","Chatterton"]]]
 ];
 const LAYOUT={};for(const [t] of TABS)LAYOUT[t]=LAMOTTE;
 // Où ranger un article ajouté dans une section qui n'existe pas dans cet onglet

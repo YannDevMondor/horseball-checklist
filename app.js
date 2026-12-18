@@ -21,9 +21,10 @@ const lay=t=>LAYOUT[t]||DEF;
 const BASE={};for(const [k,,it] of SECTIONS)for(const i of it)BASE[i[0]]=k;
 function where(t,id,s0){const L=lay(t);if(L.some(x=>x[3].some(i=>i[0]===id)))return -1;if(L.some(x=>x[0]===s0))return s0;const f=(FALLBACK[t]||FALLBACK._)[s0];return f!==undefined&&L.some(x=>x[0]===f)?f:L[0][0]}
 const sec=(t,k)=>{const s=state[t],rm=new Set(s.removed),L=lay(t),S=L.find(x=>x[0]===k);if(!S)return[];const ex=new Map(s.extra.map(x=>[x.id,x]));
-const out=S[3].filter(i=>!rm.has(i[0])&&(BASE[i[0]]!==undefined||ex.has(i[0])||!i[0].startsWith("xmx"))).map(i=>{const e=ex.get(i[0]);return{id:i[0],t:i[1],reco:!!i[2],note:i[3]||(e&&!e.ok?(CAV?"Ajouté":"Ajouté, pas encore validé"):""),add:!!(e&&!e.ok)}});
+const out=S[3].filter(i=>!rm.has(i[0])).map(i=>{const e=ex.get(i[0]);return{id:i[0],t:i[1],reco:!!i[2],note:i[3]||(e&&!e.ok?(CAV?"Ajouté":"Ajouté, pas encore validé"):""),add:!!(e&&!e.ok)}});
 for(const id in BASE)if(!rm.has(id)&&where(t,id,BASE[id])===k){const b=SECTIONS.find(x=>x[0]===BASE[id])[2].find(i=>i[0]===id);out.push({id,t:b[1],note:b[2]||""})}
-for(const x of s.extra)if(!rm.has(x.id)&&where(t,x.id,x.s)===k)out.push({id:x.id,t:x.t,note:x.ok?"":(CAV?"Ajouté":"Ajouté, pas encore validé"),add:!x.ok});
+const nz=v=>v.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,""),seen=new Set(L.flatMap(x=>x[3]).filter(i=>!rm.has(i[0])).map(i=>nz((s.lbl[i[0]]||{}).t||i[1])));
+for(const x of s.extra)if(!rm.has(x.id)&&where(t,x.id,x.s)===k&&!seen.has(nz(x.t)))out.push({id:x.id,t:x.t,note:x.ok?"":(CAV?"Ajouté":"Ajouté, pas encore validé"),add:!x.ok});
 for(const o of out){const l=s.lbl[o.id];if(l&&l.t)o.t=l.t}return out};
 const all=t=>lay(t).flatMap(x=>sec(t,x[0]));
 const active=(t,items)=>items.filter(i=>state[t].tri[i.id]!=="s");
