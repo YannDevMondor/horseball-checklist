@@ -15,8 +15,7 @@ const THEME={entrainement:["#0b5a1e","logos/cadet.png","Centre équestre Loire-G
 /* ---------- Mise en page par onglet (blocs colorés) ----------
    [id section, titre, couleur, articles]  article = [id, libellé, recommandé(1)]
    Un id déjà existant garde ses coches ; un nouvel id = nouvel article. */
-const LAYOUT={
-lamotte:[
+const LAMOTTE=[
  [10,"Équipement du cavalier","#1f6fb5",[["bombe","Bombe"],["bottes","Bottes ou boots + chaps"],["xmxqjrfmeear","Maillot de match"],["pantalon","Pantalon blanc x3"],["chaussettes","Chaussettes hautes x4"],["ceinture","Ceinture"],["eperons","Éperons + cravache"],["bottesPluie","Bottes de pluie"],["vesteImper","Veste imperméable"],["jogging","Jogging"],["casquette","Casquette"],["basketsEcurie","Baskets d'écurie"],["tshirt","T-shirt technique"],["sacHB","Sac HB"]]],
  [11,"Équipement horseball","#c2561a",[["xmxqjs2ncxh9","Selle"],["etriers","Étriers + sangle"],["xmxqhvbk6njc","Sangle de ramassage"],["xmxqhv783mjl","Martingale"],["tapis","Tapis"],["xmxqjrlddvvb","Tapis de match"],["amortisseur","Amortisseur"],["cloches","Cloches"],["protMatch","Protections match, bandes"],["bande","Bande"],["filet","Filet"],["xmxqi60qhqig","Chatterton"]]],
  [12,"Soins","#6b3fa0",[["sacPansage","Sac de pansage complet"],["couteauChaleur","Couteau de chaleur (douche)"],["graisseSabot","Graisse ou huile pour sabots"],["friandises","Friandises"],["argile","Argile"],["bandesRepos","Bandes de repos + flanelles",1],["electrolytes","Électrolytes",1],["booster","Booster",1],["gelTendons","Gel rafraîchissant tendons",1],["jusPomme","Jus de pomme / sirop",1]]],
@@ -24,6 +23,7 @@ lamotte:[
  [14,"Écurie","#c0306e",[["porteBox","Porte de box, porte selle, accroches métal"],["tenture","Tenture",1],["seau","Seau"],["sacFoin","Sac à foin"],["grain","Grain + dosette 2 L"],["pierreSel","Pierre à sel / Likit",1],["jouetBox","Jouet de box",1],["ficelle","Ficelle"],["sacRangement","Sac de rangement",1],["xmxqi6uwouf6","Malle de concours"],["xmxqi70wd6u3","Cadenas et chaîne"]]],
  [15,"Papiers et affaires perso","#40566e",[["xmxqi8y48r4z","Carte ID"],["xmxqi95gtafn","Licence FFE"],["xmxqi8qfhrkd","Papiers de l'équidé"],["cb","Carte bleue, argent liquide"],["draps","Draps, serviette de toilette"],["maillotbain","Maillot de bain, serviette de plage"],["frontales","Lampes frontales"],["xmxqjiym6r2r","Gourde"],["xmxqhtqiptfp","Batterie externe"],["xmxqjod2jqe9","Chargeur de téléphone, câble"]]],
  [16,"Campement","#a27a00",[["boissons","Boissons, pompotes"],["rallonges","Rallonges électriques"]]]
-]};
+];
+const LAYOUT={};for(const [t] of TABS)LAYOUT[t]=LAMOTTE;
 // Où ranger un article ajouté dans une section qui n'existe pas dans cet onglet
-const FALLBACK={lamotte:{0:15,5:11,1:16,2:15,3:15,4:15},_:{10:0,11:5,12:5,13:5,14:5,15:0,16:1}};
+const FALLBACK={_:{0:15,5:11,1:16,2:15,3:15,4:15}};
