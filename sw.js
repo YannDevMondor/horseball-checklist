@@ -1,6 +1,6 @@
 // Garde l'appli disponible hors connexion. Changer V à chaque mise en ligne.
-const V="hb-v11";
-const FILES=["app.js","app.css","data.js","league.js","data/ml.json","hb/","hb/manifest.webmanifest","cavaliere/","groom/","cavaliere/manifest.webmanifest","groom/manifest.webmanifest","logos/cadet.png","logos/amateur.png","logos/fihb.png","logos/ffe.png","icons/icon-cav-180.png","icons/icon-groom-180.png"];
+const V="hb-v12";
+const FILES=["app.js","app.css","data.js","league.js","data/ml.json","checklist/","checklist/manifest.webmanifest","logos/cadet.png","logos/amateur.png","logos/fihb.png","logos/ffe.png","icons/icon-groom-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;

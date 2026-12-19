@@ -1,7 +1,7 @@
 {
 const CAV=false;
 const KEY="hb-v1";
-try{if(!localStorage.getItem(KEY)){const old=window.MODE==="cav"?["hb-cav-v1","hb-groom-v1"]:["hb-groom-v1","hb-cav-v1"];for(const o of old){const v=localStorage.getItem(o);if(v){localStorage.setItem(KEY,v);const tb=localStorage.getItem(o+"-tab");if(tb)localStorage.setItem(KEY+"-tab",tb);break}}}}catch(e){}
+try{if(!localStorage.getItem(KEY)){const old=["hb-groom-v1","hb-cav-v1"];for(const o of old){const v=localStorage.getItem(o);if(v){localStorage.setItem(KEY,v);const tb=localStorage.getItem(o+"-tab");if(tb)localStorage.setItem(KEY+"-tab",tb);break}}}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const now=()=>Date.now();
@@ -103,7 +103,7 @@ function review(d){const list=diff(d),newer=TABS.some(([t])=>d.tabs[t]&&(Number(
 $("revAll").addEventListener("click",()=>$("revList").querySelectorAll("input").forEach(i=>i.checked=true));
 $("revNo").addEventListener("click",()=>{$("rev").classList.remove("open");REV=null;toast("Changements refusés")});
 $("revGo").addEventListener("click",()=>{if(!REV)return;const ok=[...$("revList").querySelectorAll("input:checked")].map(i=>REV.list[Number(i.dataset.n)]);apply(ok,REV.d,$("revChk").checked);$("rev").classList.remove("open");toast(ok.length?`${pl(ok.length,"changement")} appliqué${ok.length>1?"s":""}`:"Aucun changement appliqué");REV=null});
-const otherUrl=()=>new URL("../hb/",location.href).href;
+const otherUrl=()=>new URL("../checklist/",location.href).href;
 $("send").addEventListener("click",async()=>{const code=await pack(payload());const url=otherUrl()+"#d="+code;const text="Ma check-list horseball. Ouvre le lien, ou copie-le et colle-le dans « Recevoir une liste » de ton appli :";
  if(navigator.share){try{await navigator.share({title:"Check-list horseball",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("Lien copié : colle-le dans un SMS ou WhatsApp")}catch(e){$("code").value=url;$("recv").classList.add("open");toast("Copie ce lien à la main")}});

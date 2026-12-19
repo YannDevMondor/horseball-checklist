@@ -1,6 +1,6 @@
-# Check-lists horseball
+# Checklist HB
 
-Appli web installable (cavalière / groom) pour le matériel de compétition.
+Appli web installable pour le matériel de compétition de horseball.
 
-- Version cavalière : cavaliere/
-- Version groom : groom/
+- Appli : checklist/ (groom/ redirige ici)
+- Données League : data/ml.json
