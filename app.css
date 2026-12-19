@@ -109,3 +109,4 @@ body.cav .tri,body.cav #triBtn,body.cav #saveList,body.cav #reqs{display:none}
 
 .lgnote{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:#f1f3f8;font-size:.88rem;color:#333}
 #aide ol{padding-left:20px;margin:6px 0}#aide li{display:list-item;margin:5px 0;padding:0;border:0;min-height:0;background:none}#aide ol{list-style:decimal}#aide>div{max-height:85vh;overflow:auto}#aide h3{margin:12px 0 2px;font-size:1.05rem}
+.tb{display:inline-flex;align-items:center;gap:3px}.tools .hlp{min-height:26px;width:26px;height:26px;padding:0;border-radius:50%;font:700 14px Georgia,serif;font-style:italic;background:var(--card);color:var(--blue);border:1.5px solid var(--blue)}
