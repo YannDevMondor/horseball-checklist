@@ -99,3 +99,9 @@ body.cav .tri,body.cav #triBtn,body.cav #saveList,body.cav #reqs{display:none}
 .lgc table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}.lgc th,.lgc td{padding:4px;text-align:center;border-bottom:1px solid #eee}.lgc td:nth-child(2),.lgc th:nth-child(2){text-align:left}
 .lgc tr.me td{font-weight:700;background:color-mix(in srgb,var(--org) 18%,#fff)}
 .live{color:#c00;font-style:normal;font-weight:700}
+#revList{max-height:50vh;overflow:auto;margin:8px 0;text-align:left}
+#revList label{display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #eee;font-size:.95rem}
+#revList input,.revck input{width:20px;height:20px;flex:none;margin-top:1px}
+#revList small{display:block;color:#666;font-size:.8rem}
+#revList .ty{font-weight:700}#revList .ty.a{color:#1b7a2e}#revList .ty.d{color:#b3261e}#revList .ty.r{color:#1c4996}
+.revck{display:flex;gap:8px;align-items:center;margin:6px 0 4px;font-size:.92rem}

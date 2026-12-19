@@ -1,6 +1,7 @@
 {
-const CAV=window.MODE==="cav";
-const KEY=CAV?"hb-cav-v1":"hb-groom-v1";
+const CAV=false;
+const KEY="hb-v1";
+try{if(!localStorage.getItem(KEY)){const old=window.MODE==="cav"?["hb-cav-v1","hb-groom-v1"]:["hb-groom-v1","hb-cav-v1"];for(const o of old){const v=localStorage.getItem(o);if(v){localStorage.setItem(KEY,v);const tb=localStorage.getItem(o+"-tab");if(tb)localStorage.setItem(KEY+"-tab",tb);break}}}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const now=()=>Date.now();
@@ -12,6 +13,7 @@ const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{p
 let state={},cur=TABS[0][0];
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};if(!s.circuits&&s.lm)s.circuits=JSON.parse(JSON.stringify(s.lm));for(const [t] of TABS)state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const [t] of TABS)state[t]=fresh(t)}
 if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];
+for(const [t] of TABS)state[t].req={};
 if(!CAV)for(const [t] of TABS){const st=state[t];st.extra.forEach(x=>x.ok=true);for(const id in st.tri)if(st.tri[id]==="s"&&!st.removed.includes(id)){st.removed.push(id);delete st.pris[id];delete st.req[id]}st.tri={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
@@ -78,21 +80,31 @@ const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.a
 const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 async function pack(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());return "z"+b64(z)}catch(e){}}return "j"+b64(raw)}
 async function unpack(code){const k=code[0],u=unb64(code.slice(1));let raw=u;if(k==="z"){raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}else if(k!=="j")throw 0;return JSON.parse(new TextDecoder().decode(raw))}
-function payload(){const tabs={};for(const [t] of TABS){const s=state[t];tabs[t]={p:Object.keys(s.pris),pt:s.pt,x:s.extra.map(x=>[x.id,x.s,x.t,x.ok?1:0]),r:s.removed,q:s.req,k:s.kept,l:s.lbl}}return{v:1,f:CAV?"c":"g",at:now(),tabs}}
-function merge(d){if(!d||d.v!==1||!d.tabs)throw 0;let np=0,nx=0,nq=0;
-for(const [t] of TABS){const i=d.tabs[t];if(!i)continue;const s=state[t];
- for(const id of (i.r||[]))if(!s.removed.includes(String(id)))s.removed.push(String(id));
- for(const [id,k,txt,ok] of (i.x||[])){if(!id||!txt)continue;const e=s.extra.find(x=>x.id===id);if(e){if(ok&&!e.ok)e.ok=true}else{s.extra.push({id:String(id),s:Number(k)||0,t:String(txt).slice(0,120),ok:!CAV||!!ok});nx++}}
- if((Number(i.pt)||0)>s.pt){const before=Object.keys(s.pris).length;s.pris={};for(const id of (i.p||[]))s.pris[String(id)]=true;s.pt=Number(i.pt);np+=Math.max(0,Object.keys(s.pris).length-before)}
- for(const [id,l] of Object.entries(i.l||{}))if(l&&l.t&&(Number(l.ts)||0)>((s.lbl[id]||{}).ts||0))s.lbl[id]={t:String(l.t).slice(0,120),ts:Number(l.ts)};
- for(const [id,ts] of Object.entries(i.k||{}))if((Number(ts)||0)>(s.kept[id]||0))s.kept[id]=Number(ts);
- if(d.f==="c"&&!CAV)for(const [id,ts] of Object.entries(i.q||{})){if((Number(ts)||0)>(s.kept[id]||0)&&!s.req[id]){s.req[id]=Number(ts);nq++}}
- for(const id of Object.keys(s.req))if(s.removed.includes(id)||(s.kept[id]||0)>=s.req[id])delete s.req[id];
- for(const id of s.removed){delete s.pris[id];delete s.tri[id]}
-}
-save();render();return{np,nx,nq}}
-const otherUrl=()=>new URL(CAV?"../groom/":"../cavaliere/",location.href).href;
-$("send").addEventListener("click",async()=>{const code=await pack(payload());const url=otherUrl()+"#d="+code;const text=CAV?"Ma check-list horseball à jour, ouvre le lien ou colle-le dans « Recevoir » :":"Check-list horseball mise à jour par ton groom. Copie ce lien et colle-le dans « Recevoir » de ton appli :";
+function payload(){const tabs={};for(const [t] of TABS){const s=state[t];tabs[t]={p:Object.keys(s.pris),pt:s.pt,x:s.extra.map(x=>[x.id,x.s,x.t,x.ok?1:0]),r:s.removed,q:s.req,k:s.kept,l:s.lbl}}return{v:1,f:"u",at:now(),tabs}}
+function diff(d){if(!d||d.v!==1||!d.tabs)throw 0;const ch=new Map(),add=(k,o,t)=>{if(!ch.has(k))ch.set(k,{...o,tabs:[]});ch.get(k).tabs.push(t)};
+for(const [t] of TABS){const i=d.tabs[t];if(!i)continue;const s=state[t],vis=new Map(all(t).map(x=>[x.id,x.t])),rm=new Set(s.removed),nz=v=>String(v).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,""),names=new Set([...vis.values()].map(nz));
+ for(const id of (i.r||[]).map(String))if(vis.has(id))add("d"+id,{ty:"d",id,t:vis.get(id)},t);
+ for(const [id,k,txt,ok] of (i.x||[])){if(!id||!txt||rm.has(String(id))||s.extra.some(x=>x.id===String(id))||names.has(nz(txt)))continue;add("a"+id+txt,{ty:"a",id:String(id),k:Number(k)||0,t:String(txt).slice(0,120)},t)}
+ for(const [id,l] of Object.entries(i.l||{}))if(l&&l.t&&vis.has(id)&&nz(l.t)!==nz(vis.get(id))&&(Number(l.ts)||0)>((s.lbl[id]||{}).ts||0))add("r"+id+l.t,{ty:"r",id,o:vis.get(id),t:String(l.t).slice(0,120),ts:Number(l.ts)},t)}
+return [...ch.values()]}
+function apply(list,d,chk){for(const c of list)for(const t of c.tabs){const s=state[t];
+ if(c.ty==="d"){if(!s.removed.includes(c.id))s.removed.push(c.id);delete s.pris[c.id]}
+ else if(c.ty==="a"){if(!s.extra.some(x=>x.id===c.id))s.extra.push({id:c.id,s:c.k,t:c.t,ok:true})}
+ else s.lbl[c.id]={t:c.t,ts:c.ts}}
+ if(chk)for(const [t] of TABS){const i=d.tabs[t];if(!i)continue;const s=state[t];if((Number(i.pt)||0)>s.pt){s.pris={};for(const id of (i.p||[]))if(!s.removed.includes(String(id)))s.pris[String(id)]=true;s.pt=Number(i.pt)}}
+ save();render()}
+let REV=null;
+function review(d){const list=diff(d),newer=TABS.some(([t])=>d.tabs[t]&&(Number(d.tabs[t].pt)||0)>state[t].pt);REV={d,list};$("recv").classList.remove("open");
+ if(!list.length&&!newer){ask("Rien de nouveau dans cette liste : elle est identique à la tienne.","",null);return}
+ const tn=t=>TABS.find(x=>x[0]===t)[1],tl=c=>c.tabs.length===TABS.length?"tous les onglets":c.tabs.map(tn).join(", ");
+ $("revTxt").textContent=list.length?`${pl(list.length,"changement")} proposé${list.length>1?"s":""}. Décoche ce que tu refuses :`:"Pas de changement dans les articles.";
+ $("revList").innerHTML=list.map((c,n)=>`<label><input type="checkbox" data-n="${n}" checked><span><span class="ty ${c.ty}">${c.ty==="a"?"Ajout":c.ty==="d"?"Suppression":"Nouveau nom"}</span> ${c.ty==="r"?`${esc(c.o)} → <b>${esc(c.t)}</b>`:esc(c.t)}<small>${esc(tl(c))}</small></span></label>`).join("");
+ $("revChk").checked=false;$("revChk").parentNode.hidden=!newer;$("rev").classList.add("open")}
+$("revAll").addEventListener("click",()=>$("revList").querySelectorAll("input").forEach(i=>i.checked=true));
+$("revNo").addEventListener("click",()=>{$("rev").classList.remove("open");REV=null;toast("Changements refusés")});
+$("revGo").addEventListener("click",()=>{if(!REV)return;const ok=[...$("revList").querySelectorAll("input:checked")].map(i=>REV.list[Number(i.dataset.n)]);apply(ok,REV.d,$("revChk").checked);$("rev").classList.remove("open");toast(ok.length?`${pl(ok.length,"changement")} appliqué${ok.length>1?"s":""}`:"Aucun changement appliqué");REV=null});
+const otherUrl=()=>new URL("../hb/",location.href).href;
+$("send").addEventListener("click",async()=>{const code=await pack(payload());const url=otherUrl()+"#d="+code;const text="Ma check-list horseball. Ouvre le lien, ou copie-le et colle-le dans « Recevoir une liste » de ton appli :";
  if(navigator.share){try{await navigator.share({title:"Check-list horseball",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("Lien copié : colle-le dans un SMS ou WhatsApp")}catch(e){$("code").value=url;$("recv").classList.add("open");toast("Copie ce lien à la main")}});
 $("get").addEventListener("click",()=>{$("code").value="";$("recv").classList.add("open");$("code").focus()});
@@ -100,7 +112,7 @@ $("rClose").addEventListener("click",()=>$("recv").classList.remove("open"));
 $("rPaste").addEventListener("click",async()=>{try{$("code").value=await navigator.clipboard.readText()}catch(e){toast("Colle le lien dans la case (appui long > Coller)")}});
 $("rGo").addEventListener("click",()=>doImport($("code").value));
 async function doImport(txt){const m=String(txt).match(/#d=([A-Za-z0-9_-]+)/)||String(txt).trim().match(/^([zj][A-Za-z0-9_-]+)$/);if(!m){ask("Je ne reconnais pas ce lien. Copie bien le lien entier reçu par message.","",null);return}
- try{const r=merge(await unpack(m[1]));$("recv").classList.remove("open");ask(`Mise à jour reçue : ${pl(r.nx,"nouvel article")}${CAV?"":`, ${pl(r.nq,"demande")} de suppression`}. Les coches les plus récentes ont été reprises.`,"",null)}catch(e){ask("Ce lien est abîmé ou incomplet. Demande un nouvel envoi.","",null)}}
+ try{review(await unpack(m[1]))}catch(e){ask("Ce lien est abîmé ou incomplet. Demande un nouvel envoi.","",null)}}
 let tt;function toast(s,undo){const t=$("toast");t.textContent=s;if(undo){const b=document.createElement("button");b.textContent="Annuler";b.onclick=()=>{undo();t.classList.remove("on")};t.append(" ",b)}t.classList.toggle("act",!!undo);t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),undo?6000:2600)}
 
 render();

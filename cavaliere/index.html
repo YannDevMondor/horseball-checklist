@@ -3,33 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Check-list cavalière</title>
+<title>Check-list HB</title>
 <meta name="theme-color" content="#0b5a1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="HB cavalière">
+<meta name="apple-mobile-web-app-title" content="Check-list HB">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-cav-180.png">
 <link rel="icon" href="../icons/icon-cav-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../app.css">
-<script>window.MODE="cav"</script>
+<script>window.MODE="hb"</script>
 </head>
 <body>
 <header><div class="wrap">
-<div class="hd"><h1>Check-list cavalière</h1><img class="logo" id="logo" alt="" hidden></div>
-<p class="sub">Coche ce que tu as pris. Tu peux ajouter des articles et demander d'en retirer.</p>
+<div class="hd"><h1>Check-list HB</h1><img class="logo" id="logo" alt="" hidden></div>
+<p class="sub">Coche ce qui est pris. Ajoute, supprime ou renomme ce que tu veux : tout est enregistré automatiquement.</p>
 <nav id="tabs" role="tablist"></nav>
 </div></header>
 <main class="wrap">
 <div class="big"><div class="num" id="num">–</div><div style="flex:1"><p id="lbl">à emmener</p><div class="bar"><i id="bar" style="width:0"></i></div></div></div>
 <div class="tools">
-<button id="send" class="snd">Envoyer à mon groom</button>
-<button id="get">Recevoir du groom</button>
-<button id="saveList" class="pri">Valider la liste</button>
-<button id="triBtn" aria-pressed="true">Garder / supprimer</button>
+<button id="send" class="snd">Envoyer ma liste</button>
+<button id="get">Recevoir une liste</button>
+<button id="triBtn" aria-pressed="true">Modifier la liste</button>
 <button id="reset">Tout décocher</button>
 </div>
 <p id="reqs"></p>
@@ -38,6 +37,8 @@
 </main>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><div class="row"><button id="no">Annuler</button><button class="go" id="yes">OK</button></div></div></div>
 <div class="dlg" id="recv"><div><p>Colle ici le lien reçu par message :</p><textarea id="code" aria-label="Lien reçu"></textarea><div class="row"><button id="rPaste">Coller</button><button id="rClose">Annuler</button><button class="go" id="rGo">Mettre à jour</button></div></div></div>
+<div class="dlg" id="edit"><div><p>Nouveau libellé :</p><textarea id="edTxt" maxlength="120" aria-label="Libellé" style="min-height:70px"></textarea><div class="row"><button id="edNo">Annuler</button><button id="edAll">Tous les onglets</button><button class="go" id="edOne">Cet onglet</button></div></div></div>
+<div class="dlg" id="rev"><div><p id="revTxt"></p><div id="revList"></div><label class="revck"><input type="checkbox" id="revChk"> Reprendre aussi ses coches</label><div class="row"><button id="revNo">Tout refuser</button><button id="revAll">Tout cocher</button><button class="go" id="revGo">Appliquer</button></div></div></div>
 <div id="toast" role="status"></div>
 <script src="../data.js"></script>
 <script src="../league.js"></script>
