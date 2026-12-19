@@ -2,30 +2,31 @@
 (function(){
 const K="hb-league",$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let D=null,pref={};try{pref=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
-pref.t=pref.t||"LOI";pref.p=pref.p||"4";
+pref.c=pref.c||"U16";pref.t=pref.t||"LOI";pref.p=pref.p||"4";
 const J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."],M=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const dt=s=>{const d=new Date(s);return `${J[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]} à ${String(d.getHours()).padStart(2,"0")}h${String(d.getMinutes()).padStart(2,"0")}`};
-const nm=c=>(D.teams[c]||{nom:c}).nom;
-function table(){const T={};for(const c in D.teams)T[c]={c,j:0,v:0,n:0,d:0,bp:0,bc:0};
-for(const m of D.matches)if(m.st==="fin"){for(const [x,y,sx,sy] of [[m.a,m.b,m.sa,m.sb],[m.b,m.a,m.sb,m.sa]]){const r=T[x]||(T[x]={c:x,j:0,v:0,n:0,d:0,bp:0,bc:0});r.j++;r.bp+=sx;r.bc+=sy;sx>sy?r.v++:sx<sy?r.d++:r.n++}}
+let C=null;const nm=c=>(C.teams[c]||{nom:c}).nom;
+function table(){const T={};for(const c in C.teams)T[c]={c,j:0,v:0,n:0,d:0,bp:0,bc:0};
+for(const m of C.matches)if(m.st==="fin"){for(const [x,y,sx,sy] of [[m.a,m.b,m.sa,m.sb],[m.b,m.a,m.sb,m.sa]]){const r=T[x]||(T[x]={c:x,j:0,v:0,n:0,d:0,bp:0,bc:0});r.j++;r.bp+=sx;r.bc+=sy;sx>sy?r.v++:sx<sy?r.d++:r.n++}}
 return Object.values(T).sort((a,b)=>b.v-a.v||b.n-a.n||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||nm(a.c).localeCompare(nm(b.c)))}
-function scorers(){const S={};for(const m of D.matches)for(const k in m.g||{})S[k]=(S[k]||0)+m.g[k];return S}
+function scorers(){const S={};for(const m of C.matches)for(const k in m.g||{})S[k]=(S[k]||0)+m.g[k];return S}
 function render(cur){const box=$("league");if(!box)return;if(cur!=="lm"||!D){box.hidden=true;return}box.hidden=false;
-const t=D.teams[pref.t]?pref.t:Object.keys(D.teams)[0],team=D.teams[t],pl=team.j.find(p=>p[0]===pref.p)||team.j[0],key=t+"#"+pl[0],now=Date.now();
-const next=D.matches.filter(m=>(m.a===t||m.b===t)&&m.st!=="fin"&&new Date(m.d).getTime()>now-3*3600e3).sort((a,b)=>a.d.localeCompare(b.d))[0];
-const vet=((D.vet||{})[t]||[]).filter(v=>new Date(v).getTime()>now-1800e3).sort()[0];
+if(!D.cats[pref.c])pref.c=Object.keys(D.cats)[0];C=D.cats[pref.c];
+const t=C.teams[pref.t]?pref.t:Object.keys(C.teams)[0],team=C.teams[t],pl=team.j.find(p=>p[0]===pref.p)||team.j[0]||["",""],key=t+"#"+pl[0],now=Date.now();
+const next=C.matches.filter(m=>(m.a===t||m.b===t)&&m.st!=="fin"&&new Date(m.d).getTime()>now-(m.st==="live"?3*3600e3:1800e3)).sort((a,b)=>a.d.localeCompare(b.d))[0];
+const vet=((C.vet||{})[t]||[]).filter(v=>new Date(v).getTime()>now-1800e3).sort()[0];
 const stg=D.stages.find(s=>new Date(s.au+"T23:59").getTime()>now);
 const tb=table(),rk=tb.findIndex(r=>r.c===t)+1,S=scorers(),sc=Object.entries(S).sort((a,b)=>b[1]-a[1]),my=S[key]||0,myRk=my?sc.filter(x=>x[1]>my).length+1:0;
-box.innerHTML=`<h2>Méditerranean League <small>${esc(D.cat)}</small></h2>
-<div class="lgsel"><label>Équipe<select id="lgT">${Object.keys(D.teams).sort((a,b)=>nm(a).localeCompare(nm(b))).map(c=>`<option value="${c}"${c===t?" selected":""}>${esc(nm(c))}</option>`).join("")}</select></label>
+box.innerHTML=`<h2>Méditerranean League </h2>
+<div class="lgsel"><label>Catégorie<select id="lgC">${Object.keys(D.cats).map(c=>`<option value="${c}"${c===pref.c?" selected":""}>${esc(D.cats[c].nom)}</option>`).join("")}</select></label><label>Équipe<select id="lgT">${Object.keys(C.teams).sort((a,b)=>nm(a).localeCompare(nm(b))).map(c=>`<option value="${c}"${c===t?" selected":""}>${esc(nm(c))}</option>`).join("")}</select></label>
 <label>Joueur<select id="lgP">${team.j.map(p=>`<option value="${esc(p[0])}"${p===pl?" selected":""}>n°${esc(p[0])} ${esc(p[1])}</option>`).join("")}</select></label></div>
 <div class="lgc"><b>Prochain match</b>${next?`<p>${dt(next.d)}${next.st==="live"?' <em class="live">en cours</em>':""}<br>${esc(nm(next.a))} – ${esc(nm(next.b))}${next.st==="live"?` <strong>${next.sa} – ${next.sb}</strong>`:""}</p>`:"<p>Pas de match prévu pour l'instant.</p>"}</div>
 <div class="lgc"><b>Prochaine visite vétérinaire</b><p>${vet?dt(vet):stg?`Horaire pas encore publié (prochaine étape : ${esc(stg.lieu)}, ${new Date(stg.du).getDate()} ${M[new Date(stg.du).getMonth()]})`:"Saison terminée"}</p></div>
-<div class="lgc"><b>Classement de l'équipe</b><p>${tb.some(r=>r.j)?`${rk}<sup>${rk>1?"e":"er"}</sup> sur ${tb.length}`:"Aucun match terminé pour l'instant"}</p>
+<div class="lgc"><b>Classement de l'équipe</b><p>${tb.some(r=>r.j)?`${rk}<sup>${rk>1?"e":"er"}</sup> sur ${tb.length} équipes`:"Aucun match terminé pour l'instant"}</p>
 <table><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>+/-</th></tr>${tb.map((r,i)=>`<tr${r.c===t?' class="me"':""}><td>${i+1}</td><td>${esc(nm(r.c))}</td><td>${r.j}</td><td>${r.v}</td><td>${r.n}</td><td>${r.d}</td><td>${r.bp-r.bc}</td></tr>`).join("")}</table></div>
-<div class="lgc"><b>${esc(pl[1])}</b><p>${my} but${my>1?"s":""} marqué${my>1?"s":""}${myRk?` · ${myRk}<sup>${myRk>1?"e":"er"}</sup> au classement des buteurs`:""}</p></div>
+${pl[1]?`<div class="lgc"><b>${esc(pl[1])}</b><p>${my} but${my>1?"s":""} marqué${my>1?"s":""}${myRk?` · ${myRk}<sup>${myRk>1?"e":"er"}</sup> au classement des buteurs`:""}</p></div>`:""}
 <p class="foot">Mis à jour le ${dt(D.maj)} · source : ${esc(D.src)}</p>`;
-$("lgT").onchange=e=>{pref.t=e.target.value;pref.p="";sv();render(cur)};$("lgP").onchange=e=>{pref.p=e.target.value;sv();render(cur)}}
+$("lgC").onchange=e=>{pref.c=e.target.value;pref.t="";pref.p="";sv();render(cur)};$("lgT").onchange=e=>{pref.t=e.target.value;pref.p="";sv();render(cur)};$("lgP").onchange=e=>{pref.p=e.target.value;sv();render(cur)}}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(pref))}catch(e){}};
 let last="";window.LG=cur=>{last=cur;render(cur)};
 fetch("../data/ml.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{D=j;render(last)}).catch(()=>{});
