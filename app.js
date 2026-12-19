@@ -7,10 +7,10 @@ const now=()=>Date.now();
 const pl=(n,w)=>n+" "+w+(n>1?"s":"");
 
 /* ---------- État ---------- */
-const fresh=t=>{const s=SEED[t]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:{}}};
+const fresh=t=>{const s=SEED[t]||SEED[t==="circuits"?"lm":""]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:{}}};
 const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{pris:{...(v.pris||{})},pt:Number(v.pt)||0,extra:Array.isArray(v.extra)?v.extra.filter(x=>x&&x.id&&x.t).map(x=>({id:String(x.id),s:Number(x.s)||0,t:String(x.t).slice(0,120),ok:!!x.ok})):f.extra,removed:Array.isArray(v.removed)?v.removed.map(String):f.removed,req:{...(v.req||{})},kept:{...(v.kept||{})},tri:{...(v.tri||{})},lbl:{...(v.lbl||{})}}};
 let state={},cur=TABS[0][0];
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};for(const [t] of TABS)state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const [t] of TABS)state[t]=fresh(t)}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};if(!s.circuits&&s.lm)s.circuits=JSON.parse(JSON.stringify(s.lm));for(const [t] of TABS)state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const [t] of TABS)state[t]=fresh(t)}
 if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];
 if(!CAV)for(const [t] of TABS){const st=state[t];st.extra.forEach(x=>x.ok=true);for(const id in st.tri)if(st.tri[id]==="s"&&!st.removed.includes(id)){st.removed.push(id);delete st.pris[id];delete st.req[id]}st.tri={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
