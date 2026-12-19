@@ -1,0 +1,15 @@
+{"maj":"2026-12-19T11:55","cat":"Under 16","src":"Feuille de résultats des organisateurs (FIHB)",
+"stages":[{"n":1,"lieu":"Vendres","du":"2026-12-19","au":"2026-12-20"},{"n":2,"lieu":"Banyoles","du":"2027-01-30","au":"2027-01-31"},{"n":3,"lieu":"Banyoles","du":"2027-02-20","au":"2027-02-21"},{"n":4,"lieu":"Vendres","du":"2027-04-16","au":"2027-04-18"}],
+"vet":{"LOI":["2026-12-19T08:55","2026-12-20T08:55"]},
+"teams":{
+"LOI":{"nom":"Loire sur Rhône","j":[["1","Clelia DELOSTE"],["2","Paul BONFILLON"],["3","Baptiste KUSTER"],["4","Lola CORTOT"],["5","Louise DASSONVILLE"]]},
+"ETR":{"nom":"Les Etrets","j":[["1","Mia CLEAUD"],["2","Laura STROMBHERG"],["3","Virgina LAVALLE DI MARTINO"],["4","Célien BERNAY"],["5","Alban VERGNAUD"],["7","Nahé GUERIF"]]},
+"ALF":{"nom":"Alforges","j":[["2","Alicia ANDREA ALUAS"],["4","Elsa MUÑOZ"],["9","Judit TARRATS FIGA"],["11","Jordina COMAS"],["15","Ariadna MARTIN"]]},
+"HBB":{"nom":"HB Banyoles","j":[["1","Lia RAMIO BUSQUETS"],["2","Ferran TRISAN CANAL"],["3","Valentina GOMEZ DARNÉ"],["4","Irene TEIXIDOR REINA"],["5","Paula PIJOAN ILL"],["6","Mar TAPIAS CIBOTTI"]]},
+"GT":{"nom":"GT","j":[["1","Arlet BONANY GASULL"],["2","Chloé ORRIOLS SOLER"],["3","Aleix TELLEZ TARRES"],["5","Arnau POU ORTIZ"],["6","Guillem TAÑA SOLER"]]},
+"GCP":{"nom":"Team GCP","j":[["1","Tom DATCHY"],["2","Margot VARIN"],["3","Camille CHEVALIER"],["4","Louca ARLHAC"],["5","Léo FALLERY"],["6","Célya SERS"]]}},
+"matches":[
+{"d":"2026-12-19T11:50","a":"ETR","b":"LOI","sa":0,"sb":0,"st":"live","g":{}},
+{"d":"2026-12-19T12:25","a":"ALF","b":"HBB","sa":0,"sb":0,"st":"","g":{}},
+{"d":"2026-12-19T13:10","a":"GT","b":"GCP","sa":0,"sb":0,"st":"","g":{}},
+{"d":"2026-12-20T15:15","a":"LOI","b":"HBB","sa":0,"sb":0,"st":"","g":{}}]}
