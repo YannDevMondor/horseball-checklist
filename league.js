@@ -1,8 +1,8 @@
 /* Bloc Méditerranean League : prochain match, véto, classement, buteurs. Données: ../data/ml.json */
 (function(){
-const K="hb-league",$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const PUB=window.MODE==="public",K=PUB?"hb-league-pub":"hb-league",$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let D=null,pref={};try{pref=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
-pref.c=pref.c||"U16";pref.t=pref.t||"LOI";pref.p=pref.p||"4";
+pref.c=pref.c||"U16";pref.t=pref.t||"LOI";if(!PUB)pref.p=pref.p||"4";
 const J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."],M=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const dt=s=>{const d=new Date(s);return `${J[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]} à ${String(d.getHours()).padStart(2,"0")}h${String(d.getMinutes()).padStart(2,"0")}`};
 let C=null;const nm=c=>(C.teams[c]||{nom:c}).nom;
@@ -13,14 +13,15 @@ return Object.values(T).sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a
 function scorers(){const S={};for(const m of C.matches)for(const k in m.g||{})S[k]=(S[k]||0)+m.g[k];return S}
 function render(cur){const box=$("league");if(!box)return;if(cur!=="lm"||!D){box.hidden=true;return}box.hidden=false;
 if(!D.cats[pref.c])pref.c=Object.keys(D.cats)[0];C=D.cats[pref.c];
-const t=C.teams[pref.t]?pref.t:Object.keys(C.teams)[0],team=C.teams[t],pl=team.j.find(p=>p[0]===pref.p)||team.j[0]||["",""],key=t+"#"+pl[0],now=Date.now();
+const t=C.teams[pref.t]?pref.t:Object.keys(C.teams)[0],team=C.teams[t],pl=team.j.find(p=>p[0]===pref.p)||(PUB?["",""]:team.j[0])||["",""],key=t+"#"+pl[0],now=Date.now();
 const next=C.matches.filter(m=>(m.a===t||m.b===t)&&m.st!=="fin"&&new Date(m.d).getTime()>now-(m.st==="live"?3*3600e3:1800e3)).sort((a,b)=>a.d.localeCompare(b.d))[0];
 const vet=((C.vet||{})[t]||[]).filter(v=>new Date(v).getTime()>now-1800e3).sort()[0];
 const stg=D.stages.find(s=>new Date(s.au+"T23:59").getTime()>now);
 const tb=table(),rk=tb.findIndex(r=>r.c===t)+1,S=scorers(),sc=Object.entries(S).sort((a,b)=>b[1]-a[1]),my=S[key]||0,myRk=my?sc.filter(x=>x[1]>my).length+1:0;
 box.innerHTML=`<h2>Méditerranean League </h2>
+<p class="lgnote">Choisis ta <b>catégorie</b>, ton <b>équipe</b> et ton <b>numéro</b> de joueur : l'appli les garde en mémoire. Tu vois alors ton prochain match, l'heure de la visite vétérinaire, le classement de ton équipe et tes buts. Les résultats sont ajoutés à la main après les matchs : touche « Mettre à jour » pour récupérer les derniers.</p>
 <div class="lgsel"><label>Catégorie<select id="lgC">${Object.keys(D.cats).map(c=>`<option value="${c}"${c===pref.c?" selected":""}>${esc(D.cats[c].nom)}</option>`).join("")}</select></label><label>Équipe<select id="lgT">${Object.keys(C.teams).sort((a,b)=>nm(a).localeCompare(nm(b))).map(c=>`<option value="${c}"${c===t?" selected":""}>${esc(nm(c))}</option>`).join("")}</select></label>
-<label>Joueur<select id="lgP">${team.j.map(p=>`<option value="${esc(p[0])}"${p===pl?" selected":""}>n°${esc(p[0])} ${esc(p[1])}</option>`).join("")}</select></label></div>
+<label>Joueur<select id="lgP">${pl[0]?"":'<option value="" selected>Choisis ton numéro</option>'}${team.j.map(p=>`<option value="${esc(p[0])}"${p===pl?" selected":""}>n°${esc(p[0])} ${esc(p[1])}</option>`).join("")}</select></label></div>
 <div class="lgc"><b>Prochain match</b>${next?`<p>${dt(next.d)}${next.st==="live"?' <em class="live">en cours</em>':""}<br>${esc(nm(next.a))} – ${esc(nm(next.b))}${next.st==="live"?` <strong>${next.sa} – ${next.sb}</strong>`:""}</p>`:"<p>Pas de match prévu pour l'instant.</p>"}</div>
 <div class="lgc"><b>Prochaine visite vétérinaire</b><p>${vet?dt(vet):stg?`Horaire pas encore publié (prochaine étape : ${esc(stg.lieu)}, ${new Date(stg.du).getDate()} ${M[new Date(stg.du).getMonth()]})`:"Saison terminée"}</p></div>
 <div class="lgc"><b>Classement de l'équipe</b><p>${tb.some(r=>r.j)?`${rk}<sup>${rk>1?"e":"er"}</sup> sur ${tb.length} équipes`:"Aucun match terminé pour l'instant"}</p>
