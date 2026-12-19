@@ -25,9 +25,11 @@ box.innerHTML=`<h2>Méditerranean League </h2>
 <div class="lgc"><b>Classement de l'équipe</b><p>${tb.some(r=>r.j)?`${rk}<sup>${rk>1?"e":"er"}</sup> sur ${tb.length} équipes`:"Aucun match terminé pour l'instant"}</p>
 <table><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>+/-</th></tr>${tb.map((r,i)=>`<tr${r.c===t?' class="me"':""}><td>${i+1}</td><td>${esc(nm(r.c))}</td><td>${r.j}</td><td>${r.v}</td><td>${r.n}</td><td>${r.d}</td><td>${r.bp-r.bc}</td></tr>`).join("")}</table></div>
 ${pl[1]?`<div class="lgc"><b>${esc(pl[1])}</b><p>${my} but${my>1?"s":""} marqué${my>1?"s":""}${myRk?` · ${myRk}<sup>${myRk>1?"e":"er"}</sup> au classement des buteurs`:""}</p></div>`:""}
-<p class="foot">Mis à jour le ${dt(D.maj)} · source : ${esc(D.src)}</p>`;
+<button id="lgUp" class="lgup">Mettre à jour</button><p class="foot">Résultats du ${dt(D.maj)} · source : ${esc(D.src)}</p>`;
+$("lgUp").onclick=()=>{$("lgUp").textContent="Mise à jour…";load(true)};
 $("lgC").onchange=e=>{pref.c=e.target.value;pref.t="";pref.p="";sv();render(cur)};$("lgT").onchange=e=>{pref.t=e.target.value;pref.p="";sv();render(cur)};$("lgP").onchange=e=>{pref.p=e.target.value;sv();render(cur)}}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(pref))}catch(e){}};
 let last="";window.LG=cur=>{last=cur;render(cur)};
-fetch("../data/ml.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{D=j;render(last)}).catch(()=>{});
+function load(btn){fetch("../data/ml.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{const nw=!D||j.maj!==D.maj;D=j;render(last);if(btn){const b=$("lgUp");if(b)b.textContent=nw?"À jour : nouveaux résultats":"Déjà à jour"}}).catch(()=>{const b=$("lgUp");if(b)b.textContent="Pas de connexion, réessaie"})}
+load(false);
 })();

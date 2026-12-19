@@ -105,3 +105,4 @@ body.cav .tri,body.cav #triBtn,body.cav #saveList,body.cav #reqs{display:none}
 #revList small{display:block;color:#666;font-size:.8rem}
 #revList .ty{font-weight:700}#revList .ty.a{color:#1b7a2e}#revList .ty.d{color:#b3261e}#revList .ty.r{color:#1c4996}
 .revck{display:flex;gap:8px;align-items:center;margin:6px 0 4px;font-size:.92rem}
+.lgup{display:block;width:100%;margin:12px 0 4px;padding:11px;border-radius:10px;border:0;background:var(--blue);color:#fff;font:600 1rem Barlow,sans-serif}
