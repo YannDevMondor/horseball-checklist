@@ -8,7 +8,8 @@ const dt=s=>{const d=new Date(s);return `${J[d.getDay()]} ${d.getDate()} ${M[d.g
 let C=null;const nm=c=>(C.teams[c]||{nom:c}).nom;
 function table(){const T={};for(const c in C.teams)T[c]={c,j:0,v:0,n:0,d:0,bp:0,bc:0};
 for(const m of C.matches)if(m.st==="fin"){for(const [x,y,sx,sy] of [[m.a,m.b,m.sa,m.sb],[m.b,m.a,m.sb,m.sa]]){const r=T[x]||(T[x]={c:x,j:0,v:0,n:0,d:0,bp:0,bc:0});r.j++;r.bp+=sx;r.bc+=sy;sx>sy?r.v++:sx<sy?r.d++:r.n++}}
-return Object.values(T).sort((a,b)=>b.v-a.v||b.n-a.n||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||nm(a.c).localeCompare(nm(b.c)))}
+for(const r of Object.values(T))r.pts=3*r.v+2*r.n+r.d;
+return Object.values(T).sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||nm(a.c).localeCompare(nm(b.c)))}
 function scorers(){const S={};for(const m of C.matches)for(const k in m.g||{})S[k]=(S[k]||0)+m.g[k];return S}
 function render(cur){const box=$("league");if(!box)return;if(cur!=="lm"||!D){box.hidden=true;return}box.hidden=false;
 if(!D.cats[pref.c])pref.c=Object.keys(D.cats)[0];C=D.cats[pref.c];
@@ -23,7 +24,7 @@ box.innerHTML=`<h2>Méditerranean League </h2>
 <div class="lgc"><b>Prochain match</b>${next?`<p>${dt(next.d)}${next.st==="live"?' <em class="live">en cours</em>':""}<br>${esc(nm(next.a))} – ${esc(nm(next.b))}${next.st==="live"?` <strong>${next.sa} – ${next.sb}</strong>`:""}</p>`:"<p>Pas de match prévu pour l'instant.</p>"}</div>
 <div class="lgc"><b>Prochaine visite vétérinaire</b><p>${vet?dt(vet):stg?`Horaire pas encore publié (prochaine étape : ${esc(stg.lieu)}, ${new Date(stg.du).getDate()} ${M[new Date(stg.du).getMonth()]})`:"Saison terminée"}</p></div>
 <div class="lgc"><b>Classement de l'équipe</b><p>${tb.some(r=>r.j)?`${rk}<sup>${rk>1?"e":"er"}</sup> sur ${tb.length} équipes`:"Aucun match terminé pour l'instant"}</p>
-<table><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>+/-</th></tr>${tb.map((r,i)=>`<tr${r.c===t?' class="me"':""}><td>${i+1}</td><td>${esc(nm(r.c))}</td><td>${r.j}</td><td>${r.v}</td><td>${r.n}</td><td>${r.d}</td><td>${r.bp-r.bc}</td></tr>`).join("")}</table></div>
+<table><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>+/-</th><th>Pts</th></tr>${tb.map((r,i)=>`<tr${r.c===t?' class="me"':""}><td>${i+1}</td><td>${esc(nm(r.c))}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.bp-r.bc}</td><td><b>${r.pts}</b></td></tr>`).join("")}</table></div>
 ${pl[1]?`<div class="lgc"><b>${esc(pl[1])}</b><p>${my} but${my>1?"s":""} marqué${my>1?"s":""}${myRk?` · ${myRk}<sup>${myRk>1?"e":"er"}</sup> au classement des buteurs`:""}</p></div>`:""}
 <button id="lgUp" class="lgup">Mettre à jour</button><p class="foot">Résultats du ${dt(D.maj)} · source : ${esc(D.src)}</p>`;
 $("lgUp").onclick=()=>{$("lgUp").textContent="Mise à jour…";load(true)};
