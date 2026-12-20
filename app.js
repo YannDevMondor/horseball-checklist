@@ -12,10 +12,11 @@ const pl=(n,w)=>n+" "+w+(n>1?"s":"");
 const fresh=t=>{const SD=PUB?SEED_PUB:SEED,s=SD[t]||SD[t==="circuits"?"lm":""]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:Object.fromEntries(Object.entries(s.lbl||{}).map(([k,v])=>[k,{t:v,ts:0}]))}};
 const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{pris:{...(v.pris||{})},pt:Number(v.pt)||0,extra:Array.isArray(v.extra)?v.extra.filter(x=>x&&x.id&&x.t).map(x=>({id:String(x.id),s:Number(x.s)||0,t:String(x.t).slice(0,120),ok:!!x.ok})):f.extra,removed:Array.isArray(v.removed)?v.removed.map(String):f.removed,req:{...(v.req||{})},kept:{...(v.kept||{})},tri:{...(v.tri||{})},lbl:{...(v.lbl||{})}}};
 let state={},cur=TABS[0][0];
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};if(!s.circuits&&s.lm)s.circuits=JSON.parse(JSON.stringify(s.lm));for(const [t] of TABS)state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const [t] of TABS)state[t]=fresh(t)}
+const IDS=()=>TABCFG.map(o=>o.id);
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null")||{};if(!s.circuits&&s.lm)s.circuits=JSON.parse(JSON.stringify(s.lm));for(const t of IDS())state[t]=norm(s[t],t);cur=localStorage.getItem(KEY+"-tab")||cur}catch(e){for(const t of IDS())state[t]=fresh(t)}
 if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];
-for(const [t] of TABS)state[t].req={};
-if(!CAV)for(const [t] of TABS){const st=state[t];st.extra.forEach(x=>x.ok=true);for(const id in st.tri)if(st.tri[id]==="s"&&!st.removed.includes(id)){st.removed.push(id);delete st.pris[id];delete st.req[id]}st.tri={}}
+for(const t of IDS())state[t].req={};
+if(!CAV)for(const t of IDS()){const st=state[t];st.extra.forEach(x=>x.ok=true);for(const id in st.tri)if(st.tri[id]==="s"&&!st.removed.includes(id)){st.removed.push(id);delete st.pris[id];delete st.req[id]}st.tri={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
 /* ---------- Listes ---------- */
@@ -36,7 +37,7 @@ function counts(t,items=all(t)){const a=active(t,items),left=a.filter(i=>!state[
 /* ---------- Rendu ---------- */
 document.body.classList.toggle("cav",CAV);
 function theme(){const th=THEME[cur],b=document.body;b.style.setProperty("--blue",th[0]);b.style.setProperty("--org",th[4]);b.classList.toggle("tric",th[3]==="tri");const l=$("logo");l.hidden=!th[1];if(th[1]&&l.getAttribute("src")!=="../"+th[1])l.src="../"+th[1];l.alt="Logo "+th[2];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=th[0]}
-function renderTabs(){$("tabs").innerHTML=TABS.map(([id,n])=>{const c=counts(id);return `<button role="tab" data-t="${id}" aria-selected="${id===cur}">${esc(n)}<b class="${c.left?"":"z"}">${c.left}</b></button>`}).join("");const nv=$("tabs"),sb=nv.querySelector("[aria-selected=true]");if(sb&&(sb.offsetLeft<nv.scrollLeft||sb.offsetLeft+sb.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=sb.offsetLeft-16}
+function renderTabs(){$("tabs").innerHTML=TABS.map(([id,n])=>{const c=counts(id);return `<button role="tab" data-t="${id}" aria-selected="${id===cur}">${esc(n)}<b class="${c.left?"":"z"}">${c.left}</b></button>`}).join("")+`<button class="tabcfg" aria-label="Gérer mes onglets">⚙︎ Onglets</button>`;const nv=$("tabs"),sb=nv.querySelector("[aria-selected=true]");if(sb&&(sb.offsetLeft<nv.scrollLeft||sb.offsetLeft+sb.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=sb.offsetLeft-16}
 function renderList(){const s=state[cur];
 const L=lay(cur),blk=!!LAYOUT[cur];$("list").classList.toggle("blocks",blk);
 $("list").innerHTML=L.map(([k,name,col])=>{const items=sec(cur,k);if(!items.length)return "";const c=counts(cur,items);
@@ -50,7 +51,7 @@ function render(){theme();renderTabs();renderList();renderTop();if(window.LG)LG(
 function soft(){renderTabs();renderTop();document.querySelectorAll("#list h2").forEach(h=>{const c=counts(cur,sec(cur,Number(h.dataset.k)));h.querySelector("small").textContent=`${c.left} / ${c.total} restant${c.left>1?"s":""}`})}
 
 /* ---------- Actions ---------- */
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;try{localStorage.setItem(KEY+"-tab",cur)}catch(x){}render();scrollTo(0,0)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("tabcfg")){openTabs(false);return}cur=b.dataset.t;try{localStorage.setItem(KEY+"-tab",cur)}catch(x){}render();scrollTo(0,0)});
 $("list").addEventListener("change",e=>{const li=e.target.closest("li");if(!li)return;const s=state[cur],id=li.dataset.i;if(e.target.checked)s.pris[id]=true;else delete s.pris[id];s.pt=now();li.classList.toggle("on",e.target.checked);save();soft()});
 $("list").addEventListener("click",e=>{const li=e.target.closest("li"),s=state[cur];
 const t=e.target.closest(".tri button:not(.ed)");if(t&&li&&!CAV){const id=li.dataset.i;if(t.classList.contains("k")){s.kept[id]=now();delete s.req[id];save();render();toast("Demande refusée, article gardé");return}
@@ -81,14 +82,16 @@ const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.a
 const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 async function pack(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());return "z"+b64(z)}catch(e){}}return "j"+b64(raw)}
 async function unpack(code){const k=code[0],u=unb64(code.slice(1));let raw=u;if(k==="z"){raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}else if(k!=="j")throw 0;return JSON.parse(new TextDecoder().decode(raw))}
-function payload(){const tabs={};for(const [t] of TABS){const s=state[t];tabs[t]={p:Object.keys(s.pris),pt:s.pt,x:s.extra.map(x=>[x.id,x.s,x.t,x.ok?1:0]),r:s.removed,q:s.req,k:s.kept,l:s.lbl}}return{v:1,f:"u",at:now(),tabs}}
+function payload(){const tabs={};for(const [t] of TABS){const s=state[t];tabs[t]={p:Object.keys(s.pris),pt:s.pt,x:s.extra.map(x=>[x.id,x.s,x.t,x.ok?1:0]),r:s.removed,q:s.req,k:s.kept,l:s.lbl}}return{v:1,f:"u",at:now(),tabs,o:TABCFG.filter(o=>o.on&&o.id[0]==="u").map(({id,n,lg})=>({id,n,lg}))}}
 function diff(d){if(!d||d.v!==1||!d.tabs)throw 0;const ch=new Map(),add=(k,o,t)=>{if(!ch.has(k))ch.set(k,{...o,tabs:[]});ch.get(k).tabs.push(t)};
 for(const [t] of TABS){const i=d.tabs[t];if(!i)continue;const s=state[t],vis=new Map(all(t).map(x=>[x.id,x.t])),rm=new Set(s.removed),nz=v=>String(v).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,""),names=new Set([...vis.values()].map(nz));
  for(const id of (i.r||[]).map(String))if(vis.has(id))add("d"+id,{ty:"d",id,t:vis.get(id)},t);
  for(const [id,k,txt,ok] of (i.x||[])){if(!id||!txt||rm.has(String(id))||s.extra.some(x=>x.id===String(id))||names.has(nz(txt)))continue;add("a"+id+txt,{ty:"a",id:String(id),k:Number(k)||0,t:String(txt).slice(0,120)},t)}
  for(const [id,l] of Object.entries(i.l||{}))if(l&&l.t&&vis.has(id)&&nz(l.t)!==nz(vis.get(id))&&(Number(l.ts)||0)>((s.lbl[id]||{}).ts||0))add("r"+id+l.t,{ty:"r",id,o:vis.get(id),t:String(l.t).slice(0,120),ts:Number(l.ts)},t)}
+for(const o of (d.o||[]))if(o&&/^u[a-z0-9]+$/.test(o.id)&&!TABCFG.some(x=>x.id===o.id)&&d.tabs[o.id])ch.set("o"+o.id,{ty:"o",id:o.id,t:String(o.n||"Onglet").slice(0,30),lg:LOGOS[o.lg]?o.lg:"aucun",tabs:[]});
 return [...ch.values()]}
-function apply(list,d,chk){for(const c of list)for(const t of c.tabs){const s=state[t];
+function apply(list,d,chk){for(const c of list)if(c.ty==="o"){const i=d.tabs[c.id];TABCFG.push({id:c.id,n:c.t,lg:c.lg,on:1});state[c.id]=norm({extra:(i.x||[]).map(([id,s,t])=>({id,s,t,ok:true})),removed:i.r||[],lbl:i.l||{}},c.id);saveCfg()}
+ applyCfg(TABCFG);for(const c of list)for(const t of c.tabs){const s=state[t];
  if(c.ty==="d"){if(!s.removed.includes(c.id))s.removed.push(c.id);delete s.pris[c.id]}
  else if(c.ty==="a"){if(!s.extra.some(x=>x.id===c.id))s.extra.push({id:c.id,s:c.k,t:c.t,ok:true})}
  else s.lbl[c.id]={t:c.t,ts:c.ts}}
@@ -99,13 +102,13 @@ function review(d){const list=diff(d),newer=TABS.some(([t])=>d.tabs[t]&&(Number(
  if(!list.length&&!newer){ask("Rien de nouveau dans cette liste : elle est identique à la tienne.","",null);return}
  const tn=t=>TABS.find(x=>x[0]===t)[1],tl=c=>c.tabs.length===TABS.length?"tous les onglets":c.tabs.map(tn).join(", ");
  $("revTxt").textContent=list.length?`${pl(list.length,"changement")} proposé${list.length>1?"s":""}. Décoche ce que tu refuses :`:"Pas de changement dans les articles.";
- $("revList").innerHTML=list.map((c,n)=>`<label><input type="checkbox" data-n="${n}" checked><span><span class="ty ${c.ty}">${c.ty==="a"?"Ajout":c.ty==="d"?"Suppression":"Nouveau nom"}</span> ${c.ty==="r"?`${esc(c.o)} → <b>${esc(c.t)}</b>`:esc(c.t)}<small>${esc(tl(c))}</small></span></label>`).join("");
+ $("revList").innerHTML=list.map((c,n)=>`<label><input type="checkbox" data-n="${n}" checked><span><span class="ty ${c.ty}">${c.ty==="o"?"Nouvel onglet":c.ty==="a"?"Ajout":c.ty==="d"?"Suppression":"Nouveau nom"}</span> ${c.ty==="r"?`${esc(c.o)} → <b>${esc(c.t)}</b>`:esc(c.t)}<small>${esc(tl(c))}</small></span></label>`).join("");
  $("revChk").checked=false;$("revChk").parentNode.hidden=!newer;$("rev").classList.add("open")}
 $("revAll").addEventListener("click",()=>$("revList").querySelectorAll("input").forEach(i=>i.checked=true));
 $("revNo").addEventListener("click",()=>{$("rev").classList.remove("open");REV=null;toast("Changements refusés")});
 $("revGo").addEventListener("click",()=>{if(!REV)return;const ok=[...$("revList").querySelectorAll("input:checked")].map(i=>REV.list[Number(i.dataset.n)]);apply(ok,REV.d,$("revChk").checked);$("rev").classList.remove("open");toast(ok.length?`${pl(ok.length,"changement")} appliqué${ok.length>1?"s":""}`:"Aucun changement appliqué");REV=null});
 const otherUrl=()=>new URL(PUB?"../public/":"../checklist/",location.href).href;
-const HELP={send:"<h3>Envoyer ma liste</h3><p>Envoie ta liste (articles et coches) par WhatsApp ou SMS. Tu choisis l'application et la personne, elle reçoit un lien.</p><p>Exemple : la veille du départ, coche ce qui est prêt et envoie ta liste à ton groom.</p>",
+const HELP={send:"<h3>Envoyer ma liste</h3><p>Envoie ta liste (articles et coches) par WhatsApp ou SMS. Tu choisis l'application et la personne, elle reçoit un lien.</p><p>Exemple : la veille du départ, coche ce qui est prêt et envoie ta liste à ton groom.</p><p>Tes onglets perso partent aussi : la personne qui reçoit peut les accepter.</p>",
 get:"<h3>Recevoir une liste</h3><p>Sert notamment à <b>prévenir son groom</b> des articles <b>déjà préparés</b> et de ceux <b>qui manquent</b> : le cavalier coche ce qui est prêt et envoie sa liste, le groom la reçoit.</p><ol><li>Touche le lien reçu. Si l'appli ne s'ouvre pas, copie le lien, touche « Recevoir une liste », puis « Coller » et « Mettre à jour ».</li><li>Coche <b>« Reprendre aussi ses coches »</b> pour voir ce qui est déjà prêt : ce qui reste décoché est ce qui manque.</li><li>Les ajouts, suppressions et changements de nom proposés s'affichent un par un : décoche ce que tu refuses, puis « Appliquer ». Rien ne change sans ton accord.</li></ol>",
 tri:"<h3>Modifier la liste</h3><p><b>Bouton foncé</b> : mode modification. La case « Ajouter un article… » apparaît en bas de chaque bloc (« Ajouter ici » ou « dans toutes les listes »), « Suppr. » retire un article et le crayon le renomme.</p><p><b>Bouton clair</b> : liste épurée, sans ces boutons, pour cocher tranquillement au moment de charger le van.</p><p>Tout est enregistré automatiquement.</p>",
 reset:"<h3>Tout décocher</h3><p>Remet à zéro les coches de l'onglet affiché, pour préparer le prochain départ. Les articles restent, seules les coches disparaissent. L'appli demande confirmation.</p>"};
@@ -122,7 +125,43 @@ async function doImport(txt){const m=String(txt).match(/#d=([A-Za-z0-9_-]+)/)||S
  try{review(await unpack(m[1]))}catch(e){ask("Ce lien est abîmé ou incomplet. Demande un nouvel envoi.","",null)}}
 let tt;function toast(s,undo){const t=$("toast");t.textContent=s;if(undo){const b=document.createElement("button");b.textContent="Annuler";b.onclick=()=>{undo();t.classList.remove("on")};t.append(" ",b)}t.classList.toggle("act",!!undo);t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),undo?6000:2600)}
 
+
+/* ---------- Gestion des onglets ---------- */
+function saveCfg(){try{localStorage.setItem(TABKEY,JSON.stringify(TABCFG))}catch(e){}}
+let TD=null;
+const dlg=document.createElement("div");dlg.className="dlg";dlg.id="tabDlg";
+dlg.innerHTML=`<div><h3 id="tdT"></h3><p id="tdSub" class="tdsub"></p><div id="tdList"></div>
+<div class="tdadd"><b>Ajouter un onglet</b><input id="tdN" maxlength="30" placeholder="Nom (ex. Concours de Lyon)" aria-label="Nom du nouvel onglet">
+<label>Logo <select id="tdL"></select></label><label>Liste de départ <select id="tdS"></select></label><button id="tdAdd">Ajouter l'onglet</button></div>
+<div class="row"><button id="tdNo">Annuler</button><button class="go" id="tdOk">Enregistrer</button></div></div>`;
+document.body.append(dlg);
+const lgOpts=sel=>Object.keys(LOGO_NOM).map(k=>`<option value="${k}"${k===sel?" selected":""}>${esc(LOGO_NOM[k])}</option>`).join("");
+const lgImg=k=>LOGOS[k]&&LOGOS[k][1]?`<img src="../${LOGOS[k][1]}" alt="">`:`<span class="nolg"></span>`;
+function drawTabs(){$("tdList").innerHTML=TD.map((o,i)=>`<div class="tdr${o.on?"":" off"}" data-i="${i}"><label class="tdon"><input type="checkbox" ${o.on?"checked":""} aria-label="Afficher ${esc(o.n)}"></label>
+<span class="tdc"><input class="tdn" value="${esc(o.n)}" maxlength="30" aria-label="Nom de l'onglet"><span class="tdlg">${lgImg(o.lg)}<select class="tdl" aria-label="Logo">${lgOpts(o.lg)}</select></span></span>
+<span class="tdmv"><button class="up" aria-label="Monter"${i?"":" disabled"}>▲</button><button class="dn" aria-label="Descendre"${i<TD.length-1?"":" disabled"}>▼</button>${o.id[0]==="u"?`<button class="del" aria-label="Supprimer l'onglet">✕</button>`:""}</span></div>`).join("");
+$("tdS").innerHTML=`<option value="">Liste complète</option>`+TD.map(o=>`<option value="${o.id}">Copie de « ${esc(o.n)} »</option>`).join("")}
+function openTabs(first){TD=TABCFG.map(o=>({...o}));$("tdT").textContent=first?"Bienvenue ! Choisis tes onglets":"Mes onglets";
+$("tdSub").textContent=first?"Coche les onglets qui t'intéressent, renomme-les si tu veux et choisis leur logo. Tu pourras tout changer plus tard avec « ⚙︎ Onglets »."
+:"Coche pour afficher, décoche pour cacher. Renomme, choisis le logo, change l'ordre, ou ajoute ton propre onglet.";
+$("tdN").value="";$("tdL").innerHTML=lgOpts("loire");drawTabs();dlg.classList.add("open")}
+$("tdList").addEventListener("input",e=>{const r=e.target.closest(".tdr");if(!r)return;const o=TD[Number(r.dataset.i)];
+ if(e.target.classList.contains("tdn"))o.n=e.target.value;else if(e.target.type==="checkbox"){o.on=e.target.checked?1:0;r.classList.toggle("off",!o.on)}
+ else if(e.target.classList.contains("tdl")){o.lg=e.target.value;drawTabs()}});
+$("tdList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.closest(".tdr").dataset.i);
+ if(b.classList.contains("up")&&i>0)[TD[i-1],TD[i]]=[TD[i],TD[i-1]];else if(b.classList.contains("dn")&&i<TD.length-1)[TD[i+1],TD[i]]=[TD[i],TD[i+1]];
+ else if(b.classList.contains("del")){TD.splice(i,1)}drawTabs()});
+$("tdAdd").addEventListener("click",()=>{const n=$("tdN").value.trim().slice(0,30);if(!n){$("tdN").focus();toast("Donne un nom à l'onglet");return}
+ TD.push({id:"u"+now().toString(36),n,lg:$("tdL").value,on:1,from:$("tdS").value});$("tdN").value="";drawTabs();toast("Onglet « "+n+" » ajouté : touche Enregistrer")});
+$("tdNo").addEventListener("click",()=>{dlg.classList.remove("open");if(FIRST_RUN){FIRST_RUN=false;saveCfg()}});
+$("tdOk").addEventListener("click",()=>{if(!TD.some(o=>o.on)){toast("Garde au moins un onglet");return}
+ for(const o of TD){o.n=(o.n||"").trim().slice(0,30)||"Onglet";if(!state[o.id]){if(o.from&&state[o.from]){const c=JSON.parse(JSON.stringify(state[o.from]));c.pris={};c.pt=0;c.req={};state[o.id]=c}else state[o.id]=fresh(o.id)}delete o.from}
+ for(const id in state)if(id[0]==="u"&&!TD.some(o=>o.id===id))delete state[id];
+ applyCfg(TD);saveCfg();FIRST_RUN=false;if(!TABS.some(t=>t[0]===cur))cur=TABS[0][0];try{localStorage.setItem(KEY+"-tab",cur)}catch(x){}
+ save();dlg.classList.remove("open");render();toast("Onglets enregistrés")});
+
 render();
+if(FIRST_RUN&&!location.hash.startsWith("#d="))openTabs(true);
 if(location.hash.startsWith("#d=")){const h=location.hash;try{history.replaceState(null,"",location.pathname)}catch(e){}doImport(h)}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 }

@@ -28,3 +28,14 @@ const LAMOTTE=[
 const LAYOUT={};for(const [t] of TABS)LAYOUT[t]=LAMOTTE;
 // Où ranger un article ajouté dans une section qui n'existe pas dans cet onglet
 const FALLBACK={_:{0:15,5:11,1:16,2:15,3:15,4:15}};
+
+/* ---------- Onglets choisis par l'utilisateur (afficher, renommer, logo, ordre, onglets perso) ---------- */
+const LOGOS={loire:["#0b5a1e","logos/cadet.png","Loire sur Rhône","","#2f9e44"],chaponost:["#1866a8","logos/amateur.png","Chaponost","","#f2a12b"],fihb:["#1b1b1f","logos/fihb.png","FIHB","","#e0448a"],gt:["#1e3a55","logos/grandtournoi.png","Le Grand Tournoi","","#2f86c6"],ffe:["#1c4996","logos/ffe.png","FFE","tri","#d82a33"],aucun:["#0b5a1e","","Sans logo","","#f2a12b"]};
+const LOGO_NOM={loire:"Loire sur Rhône",chaponost:"Chaponost",fihb:"FIHB (League)",gt:"Grand Tournoi",ffe:"FFE",aucun:"Sans logo"};
+const LOGO_DEF={entrainement:"loire",regional:"loire",amateur:"chaponost",lm:"fihb",circuits:"loire",lamotte:"gt",edf:"ffe"};
+const BUILTIN=TABS.map(t=>[...t]);
+const TABKEY=(window.MODE==="public"?"hb-pub-v1":"hb-v1")+"-tabs";
+const cfgDefault=()=>BUILTIN.map(([id,n])=>({id,n,lg:LOGO_DEF[id]||"aucun",on:1}));
+let TABCFG=cfgDefault(),FIRST_RUN=false;
+function applyCfg(c){TABCFG=c;TABS.length=0;for(const o of c){if(!o.on)continue;TABS.push([o.id,o.n]);THEME[o.id]=LOGOS[o.lg]||LOGOS.aucun;LAYOUT[o.id]=LAMOTTE}if(!TABS.length){c[0].on=1;applyCfg(c)}}
+try{const c=JSON.parse(localStorage.getItem(TABKEY)||"null");if(Array.isArray(c)&&c.length){for(const b of cfgDefault())if(!c.some(o=>o.id===b.id))c.push(b);applyCfg(c)}else FIRST_RUN=!localStorage.getItem(TABKEY.replace(/-tabs$/,""))}catch(e){}
