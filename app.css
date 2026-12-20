@@ -90,9 +90,9 @@ body.cav .tri,body.cav #triBtn,body.cav #saveList,body.cav #reqs{display:none}
 .tri .ed{display:grid;place-items:center;padding:0 9px;color:var(--mute)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
 #toast button{border:0;background:transparent;color:var(--org);font:700 15px Barlow,sans-serif;min-height:36px;cursor:pointer;padding:0 4px}
-#league,#cfbox{margin:22px 0 10px;padding:14px;border-radius:14px;background:#fff;border:2px solid var(--blue)}
-#league h2,#cfbox h2{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:1.4rem;color:var(--blue)}
-#league h2 small,#cfbox h2 small{font-size:.9rem;color:#666;margin-left:6px}
+#league,#cfbox,#ambox{margin:22px 0 10px;padding:14px;border-radius:14px;background:#fff;border:2px solid var(--blue)}
+#league h2,#cfbox h2,#ambox h2{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:1.4rem;color:var(--blue)}
+#league h2 small,#cfbox h2 small,#ambox h2 small{font-size:.9rem;color:#666;margin-left:6px}
 .lgsel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.lgsel label{display:flex;flex-direction:column;flex:1 1 100%;font-size:.85rem;color:#555}
 .lgsel select{display:block;width:100%;margin-top:3px;padding:8px;font:inherit;font-size:1rem;border-radius:8px;border:1px solid #bbb;background:#fff}
 .lgc{padding:10px 0;border-top:1px solid #eee}.lgc b{color:var(--blue)}.lgc p{margin:4px 0 0}
@@ -123,3 +123,4 @@ nav .tabcfg{background:rgba(255,255,255,.28);font-size:14px}
 .cfm{list-style:none;margin:6px 0 0;padding:0;font-size:.92rem}.cfm li{padding:3px 0}.cfm small{color:#777;margin-left:4px}.cfm span{display:inline-block;width:20px;text-align:center;border-radius:4px;color:#fff;font-weight:700;font-size:.8rem;margin-right:4px}.cfm .w{background:#2f9e44}.cfm .l{background:#c0392b}.cfm .n{background:#888}.cfb{font-size:.85rem;color:#555}
 .lgsel input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;font:inherit;font-size:1rem;border-radius:8px;border:1px solid #bbb}
 .cfm li{border:0!important;background:none!important;padding:3px 0!important;display:block!important;min-height:0!important;border-radius:0!important;box-shadow:none!important}
+#ambox .up{color:#2f9e44;font-weight:600}#ambox .dn{color:#c0392b;font-weight:600}
