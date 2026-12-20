@@ -17,7 +17,7 @@ const t=C.teams[pref.t]?pref.t:Object.keys(C.teams)[0],team=C.teams[t],pl=team.j
 const next=C.matches.filter(m=>(m.a===t||m.b===t)&&m.st!=="fin"&&new Date(m.d).getTime()>now-(m.st==="live"?3*3600e3:1800e3)).sort((a,b)=>a.d.localeCompare(b.d))[0];
 const vet=((C.vet||{})[t]||[]).filter(v=>new Date(v).getTime()>now-1800e3).sort()[0];
 const stg=D.stages.find(s=>new Date(s.du+"T00:00").getTime()>now);
-const tb=table(),rk=tb.findIndex(r=>r.c===t)+1,S=scorers(),sc=Object.entries(S).sort((a,b)=>b[1]-a[1]),my=S[key]||0,myRk=my?sc.filter(x=>x[1]>my).length+1:0;
+const OF=C.off&&C.off.rows&&new Date(C.off.maj)>=new Date(Math.max(0,...C.matches.filter(m=>m.st==="fin").map(m=>new Date(m.d).getTime())))?C.off.rows.map(([c,j,ga,pts])=>({c,j,v:"",d:"",bp:ga,bc:0,pts})):null;const tb=OF||table(),rk=tb.findIndex(r=>r.c===t)+1,S=scorers(),sc=Object.entries(S).sort((a,b)=>b[1]-a[1]),my=S[key]||0,myRk=my?sc.filter(x=>x[1]>my).length+1:0;
 box.innerHTML=`<h2>Méditerranean League </h2>
 <p class="lgnote">Choisis ta <b>catégorie</b>, ton <b>équipe</b> et ton <b>numéro</b> de joueur : l'appli les garde en mémoire. Tu vois alors ton prochain match, l'heure de la visite vétérinaire, le classement de ton équipe et tes buts. Les résultats sont ajoutés à la main après les matchs : touche « Mettre à jour » pour récupérer les derniers.</p>
 <div class="lgsel"><label>Catégorie<select id="lgC">${Object.keys(D.cats).map(c=>`<option value="${c}"${c===pref.c?" selected":""}>${esc(D.cats[c].nom)}</option>`).join("")}</select></label><label>Équipe<select id="lgT">${Object.keys(C.teams).sort((a,b)=>nm(a).localeCompare(nm(b))).map(c=>`<option value="${c}"${c===t?" selected":""}>${esc(nm(c))}</option>`).join("")}</select></label>
