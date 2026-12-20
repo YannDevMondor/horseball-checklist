@@ -39,7 +39,7 @@ function counts(t,items=all(t)){const a=active(t,items),left=a.filter(i=>!state[
 /* ---------- Rendu ---------- */
 document.body.classList.toggle("cav",CAV);
 function theme(){const th=THEME[cur],b=document.body;b.style.setProperty("--blue",th[0]);b.style.setProperty("--org",th[4]);b.classList.toggle("tric",th[3]==="tri");const l=$("logo");l.hidden=!th[1];if(th[1]&&l.getAttribute("src")!=="../"+th[1])l.src="../"+th[1];l.alt="Logo "+th[2];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=th[0]}
-function renderTabs(){$("tabs").innerHTML=TABS.map(([id,n])=>{const c=counts(id);return `<button role="tab" data-t="${id}" aria-selected="${id===cur}">${esc(n)}<b class="${c.left?"":"z"}">${c.left}</b></button>`}).join("")+`<button class="tabcfg" aria-label="Gérer mes onglets">⚙︎ Onglets</button>`;const nv=$("tabs"),sb=nv.querySelector("[aria-selected=true]");if(sb&&(sb.offsetLeft<nv.scrollLeft||sb.offsetLeft+sb.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=sb.offsetLeft-16}
+function renderTabs(){$("tabs").innerHTML=`<button class="tabcfg" aria-label="Gérer mes onglets">⚙︎ Onglets</button>`+TABS.map(([id,n])=>{const c=counts(id);return `<button role="tab" data-t="${id}" aria-selected="${id===cur}">${esc(n)}<b class="${c.left?"":"z"}">${c.left}</b></button>`}).join("");const nv=$("tabs"),sb=nv.querySelector("[aria-selected=true]");if(sb&&(sb.offsetLeft<nv.scrollLeft||sb.offsetLeft+sb.offsetWidth>nv.scrollLeft+nv.clientWidth))nv.scrollLeft=sb.offsetLeft-16}
 function renderList(){const s=state[cur];
 const L=lay(cur),blk=!!LAYOUT[cur];$("list").classList.toggle("blocks",blk);
 $("list").innerHTML=L.map(([k,name,col])=>{const items=sec(cur,k);if(!items.length)return "";const c=counts(cur,items);
