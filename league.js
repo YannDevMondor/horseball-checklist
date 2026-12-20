@@ -16,7 +16,7 @@ if(!D.cats[pref.c])pref.c=Object.keys(D.cats)[0];C=D.cats[pref.c];
 const t=C.teams[pref.t]?pref.t:Object.keys(C.teams)[0],team=C.teams[t],pl=team.j.find(p=>p[0]===pref.p)||(PUB?["",""]:team.j[0])||["",""],key=t+"#"+pl[0],now=Date.now();
 const next=C.matches.filter(m=>(m.a===t||m.b===t)&&m.st!=="fin"&&new Date(m.d).getTime()>now-(m.st==="live"?3*3600e3:1800e3)).sort((a,b)=>a.d.localeCompare(b.d))[0];
 const vet=((C.vet||{})[t]||[]).filter(v=>new Date(v).getTime()>now-1800e3).sort()[0];
-const stg=D.stages.find(s=>new Date(s.au+"T23:59").getTime()>now);
+const stg=D.stages.find(s=>new Date(s.du+"T00:00").getTime()>now);
 const tb=table(),rk=tb.findIndex(r=>r.c===t)+1,S=scorers(),sc=Object.entries(S).sort((a,b)=>b[1]-a[1]),my=S[key]||0,myRk=my?sc.filter(x=>x[1]>my).length+1:0;
 box.innerHTML=`<h2>Méditerranean League </h2>
 <p class="lgnote">Choisis ta <b>catégorie</b>, ton <b>équipe</b> et ton <b>numéro</b> de joueur : l'appli les garde en mémoire. Tu vois alors ton prochain match, l'heure de la visite vétérinaire, le classement de ton équipe et tes buts. Les résultats sont ajoutés à la main après les matchs : touche « Mettre à jour » pour récupérer les derniers.</p>
