@@ -49,7 +49,7 @@ return `<li class="${s.pris[i.id]?"on":""} ${tr==="s"?"del":""}" data-i="${esc(i
 `</ul><form class="add" data-k="${k}"><input type="text" maxlength="120" placeholder="Ajouter un article…" aria-label="Ajouter un article dans ${esc(name)}"><span class="ab"><button type="submit">Ajouter ici</button><button type="button" class="all">Ajouter dans toutes les listes</button></span></form>`+(blk?"</section>":"")}).join("")+(L.some(x=>x[3].some(i=>i[2]))?`<p class="foot">* Pas obligatoire, mais fortement recommandé.</p>`:"")}
 function renderTop(){const c=counts(cur);$("num").textContent=c.left;$("num").classList.toggle("z",!c.left);$("lbl").textContent=c.left?`${c.left>1?"articles":"article"} encore à emmener sur ${c.total}`:"Tout est pris, bonne route !";$("bar").style.width=(c.total?(c.total-c.left)/c.total*100:0)+"%";
 if(!CAV){const n=all(cur).filter(i=>state[cur].req[i.id]).length;$("reqs").classList.toggle("on",n>0);$("reqs").textContent=n?`${pl(n,"demande")} de suppression de la cavalière : touche « Suppr. » pour accepter ou « Garder » pour refuser.`:""}}
-function render(){theme();renderTabs();renderList();renderTop();if(window.LG)LG(cur)}
+function render(){theme();renderTabs();renderList();renderTop();if(window.LG)LG(cur);if(window.CF)CF(cur)}
 function soft(){renderTabs();renderTop();document.querySelectorAll("#list h2").forEach(h=>{const c=counts(cur,sec(cur,Number(h.dataset.k)));h.querySelector("small").textContent=`${c.left} / ${c.total} restant${c.left>1?"s":""}`})}
 
 /* ---------- Actions ---------- */
@@ -165,5 +165,7 @@ $("tdOk").addEventListener("click",()=>{if(!TD.some(o=>o.on)){toast("Garde au mo
 render();
 if(FIRST_RUN&&!location.hash.startsWith("#d="))openTabs(true);
 if(location.hash.startsWith("#d=")){const h=location.hash;try{history.replaceState(null,"",location.pathname)}catch(e){}doImport(h)}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});
+ navigator.serviceWorker.register("../sw.js",{scope:"../",updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
 }
