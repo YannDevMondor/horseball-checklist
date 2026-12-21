@@ -9,7 +9,7 @@ const now=()=>Date.now();
 const pl=(n,w)=>n+" "+w+(n>1?"s":"");
 
 /* ---------- État ---------- */
-const FULL=()=>{const nz=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(),seen=new Set(LAMOTTE.flatMap(s=>s[3].map(i=>nz(i[1])))),ex=[];for(const S of [SEED,SEED_PUB])for(const k in S)for(const x of S[k].extra||[]){const n=nz(x.t);if(!seen.has(n)){seen.add(n);ex.push({id:x.id,s:x.s,t:x.t,ok:1})}}return{extra:ex,removed:[]}};
+const FULL=()=>{const nz=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(w=>w&&w!=="et"&&w!=="de").map(w=>w.replace(/[st]$/,"")).sort().join(" "),seen=new Set(LAMOTTE.flatMap(s=>s[3].map(i=>nz(i[1])))),ex=[];for(const x of [...SEED_YANN,...[SEED,SEED_PUB].flatMap(S=>Object.values(S).flatMap(v=>v.extra||[]))]){const n=nz(x.t);if(!seen.has(n)){seen.add(n);ex.push({id:x.id,s:x.s,t:x.t,ok:1})}}return{extra:ex,removed:[]}};
 const fresh=t=>{const SD=PUB?SEED_PUB:SEED,s=/^u[0-9a-z]+$/.test(t)?FULL():SD[t]||SD[t==="circuits"?"lm":""]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:Object.fromEntries(Object.entries(s.lbl||{}).map(([k,v])=>[k,{t:v,ts:0}]))}};
 const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{pris:{...(v.pris||{})},pt:Number(v.pt)||0,extra:Array.isArray(v.extra)?v.extra.filter(x=>x&&x.id&&x.t).map(x=>({id:String(x.id),s:Number(x.s)||0,t:String(x.t).slice(0,120),ok:!!x.ok})):f.extra,removed:Array.isArray(v.removed)?v.removed.map(String):f.removed,req:{...(v.req||{})},kept:{...(v.kept||{})},tri:{...(v.tri||{})},lbl:{...(v.lbl||{})}}};
 let state={},cur=TABS[0][0];
@@ -134,6 +134,7 @@ function saveCfg(){try{localStorage.setItem(TABKEY,JSON.stringify(TABCFG))}catch
 let TD=null;
 const dlg=document.createElement("div");dlg.className="dlg";dlg.id="tabDlg";
 dlg.innerHTML=`<div><h3 id="tdT"></h3><p id="tdSub" class="tdsub"></p><div id="tdList"></div>
+<button id="tdFull" class="tdfull">➕ Ajouter une nouvelle liste complète</button>
 <div class="tdadd"><b>Ajouter un onglet</b><input id="tdN" maxlength="30" placeholder="Nom (ex. Concours de Lyon)" aria-label="Nom du nouvel onglet">
 <label>Logo <select id="tdL"></select></label><label>Liste de départ <select id="tdS"></select></label><button id="tdAdd">Ajouter l'onglet</button></div>
 <div class="row"><button id="tdNo">Annuler</button><button class="go" id="tdOk">Enregistrer</button></div></div>`;
@@ -143,7 +144,7 @@ const lgImg=k=>LOGOS[k]&&LOGOS[k][1]?`<img src="../${LOGOS[k][1]}" alt="">`:`<sp
 function drawTabs(){$("tdList").innerHTML=TD.map((o,i)=>`<div class="tdr${o.on?"":" off"}" data-i="${i}"><label class="tdon"><input type="checkbox" ${o.on?"checked":""} aria-label="Afficher ${esc(o.n)}"></label>
 <span class="tdc"><input class="tdn" value="${esc(o.n)}" maxlength="30" aria-label="Nom de l'onglet"><span class="tdlg">${lgImg(o.lg)}<select class="tdl" aria-label="Logo">${lgOpts(o.lg)}</select></span></span>
 <span class="tdmv"><button class="up" aria-label="Monter"${i?"":" disabled"}>▲</button><button class="dn" aria-label="Descendre"${i<TD.length-1?"":" disabled"}>▼</button>${o.id[0]==="u"?`<button class="del" aria-label="Supprimer l'onglet">✕</button>`:""}</span></div>`).join("");
-$("tdS").innerHTML=`<option value="">Liste complète</option>`+TD.map(o=>`<option value="${o.id}">Copie de « ${esc(o.n)} »</option>`).join("")}
+$("tdS").innerHTML=`<option value="">Liste complète (la plus complète)</option>`+TD.map(o=>`<option value="${o.id}">Copie de « ${esc(o.n)} »</option>`).join("")}
 function openTabs(first){TD=TABCFG.map(o=>({...o}));$("tdT").textContent=first?"Bienvenue ! Choisis tes onglets":"Mes onglets";
 $("tdSub").textContent=first?"Coche les onglets qui t'intéressent, renomme-les si tu veux et choisis leur logo. Tu pourras tout changer plus tard avec « ⚙︎ Onglets »."
 :"Coche pour afficher, décoche pour cacher. Renomme, choisis le logo, change l'ordre, ou ajoute ton propre onglet.";
@@ -156,6 +157,8 @@ $("tdList").addEventListener("click",e=>{const b=e.target.closest("button");if(!
  else if(b.classList.contains("del")){TD.splice(i,1)}drawTabs()});
 $("tdAdd").addEventListener("click",()=>{const n=$("tdN").value.trim().slice(0,30);if(!n){$("tdN").focus();toast("Donne un nom à l'onglet");return}
  TD.push({id:"u"+now().toString(36),n,lg:$("tdL").value,on:1,from:$("tdS").value});$("tdN").value="";drawTabs();toast("Onglet « "+n+" » ajouté : touche Enregistrer")});
+$("tdFull").addEventListener("click",()=>{let n=$("tdN").value.trim().slice(0,30)||"Nouvelle liste",k=2;const b=n;while(TD.some(o=>o.n===n))n=b+" "+k++;
+ TD.push({id:"u"+now().toString(36),n,lg:$("tdL").value,on:1,from:""});$("tdN").value="";drawTabs();toast("« "+n+" » ajoutée avec la liste complète : touche Enregistrer (tu pourras la renommer)")});
 $("tdNo").addEventListener("click",()=>{dlg.classList.remove("open");if(FIRST_RUN){FIRST_RUN=false;saveCfg()}});
 $("tdOk").addEventListener("click",()=>{if(!TD.some(o=>o.on)){toast("Garde au moins un onglet");return}
  for(const o of TD){o.n=(o.n||"").trim().slice(0,30)||"Onglet";if(!state[o.id]){if(o.from&&state[o.from]){const c=JSON.parse(JSON.stringify(state[o.from]));c.pris={};c.pt=0;c.req={};state[o.id]=c}else state[o.id]=fresh(o.id)}delete o.from}

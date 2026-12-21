@@ -124,3 +124,5 @@ nav .tabcfg{background:rgba(255,255,255,.28);font-size:14px}
 .lgsel input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;font:inherit;font-size:1rem;border-radius:8px;border:1px solid #bbb}
 .cfm li{border:0!important;background:none!important;padding:3px 0!important;display:block!important;min-height:0!important;border-radius:0!important;box-shadow:none!important}
 #ambox .up{color:#2f9e44;font-weight:600}#ambox .dn{color:#c0392b;font-weight:600}
+
+.tdfull{display:block;width:100%;margin:10px 0 4px;padding:10px;border-radius:10px;border:0;background:#2e7d32;color:#fff;font-weight:700;font-size:1em}
