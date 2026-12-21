@@ -9,7 +9,8 @@ const now=()=>Date.now();
 const pl=(n,w)=>n+" "+w+(n>1?"s":"");
 
 /* ---------- État ---------- */
-const fresh=t=>{const SD=PUB?SEED_PUB:SEED,s=SD[t]||SD[t==="circuits"?"lm":""]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:Object.fromEntries(Object.entries(s.lbl||{}).map(([k,v])=>[k,{t:v,ts:0}]))}};
+const FULL=()=>{const nz=x=>String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(),seen=new Set(LAMOTTE.flatMap(s=>s[3].map(i=>nz(i[1])))),ex=[];for(const S of [SEED,SEED_PUB])for(const k in S)for(const x of S[k].extra||[]){const n=nz(x.t);if(!seen.has(n)){seen.add(n);ex.push({id:x.id,s:x.s,t:x.t,ok:1})}}return{extra:ex,removed:[]}};
+const fresh=t=>{const SD=PUB?SEED_PUB:SEED,s=/^u[0-9a-z]+$/.test(t)?FULL():SD[t]||SD[t==="circuits"?"lm":""]||{extra:[],removed:[]};return{pris:{},pt:0,extra:s.extra.map(x=>({id:x.id,s:x.s,t:x.t,ok:!!x.ok})),removed:[...s.removed],req:{},kept:{},tri:{},lbl:Object.fromEntries(Object.entries(s.lbl||{}).map(([k,v])=>[k,{t:v,ts:0}]))}};
 const norm=(v,t)=>{const f=fresh(t);if(!v||typeof v!=="object")return f;return{pris:{...(v.pris||{})},pt:Number(v.pt)||0,extra:Array.isArray(v.extra)?v.extra.filter(x=>x&&x.id&&x.t).map(x=>({id:String(x.id),s:Number(x.s)||0,t:String(x.t).slice(0,120),ok:!!x.ok})):f.extra,removed:Array.isArray(v.removed)?v.removed.map(String):f.removed,req:{...(v.req||{})},kept:{...(v.kept||{})},tri:{...(v.tri||{})},lbl:{...(v.lbl||{})}}};
 let state={},cur=TABS[0][0];
 const IDS=()=>TABCFG.map(o=>o.id);
